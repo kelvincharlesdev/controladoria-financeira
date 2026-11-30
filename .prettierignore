@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+coverage/
+legacy/
+planilhas/
+tests/fixtures/private/
+tests/golden/private/
+pnpm-lock.yaml

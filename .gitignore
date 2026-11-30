@@ -1,0 +1,52 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Tests
+coverage/
+.vitest/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Real data: never commit or bundle
+planilhas/
+tests/fixtures/private/*
+!tests/fixtures/private/.gitkeep
+tests/golden/**/*.json
+!tests/golden/**/*.synthetic.json
+tests/golden/private/*
+!tests/golden/private/.gitkeep
+
+# The legacy HTML embeds real financial data: keep it local only
+/Controladoria_Financeira_2026*.html
+/legacy/
+
+# Workbooks anywhere; synthetic fixtures must be explicitly unignored
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.ods
+!tests/fixtures/synthetic/**/*.synthetic.xlsx
+!tests/fixtures/synthetic/**/*.synthetic.xls
+!tests/fixtures/synthetic/**/*.synthetic.xlsm
+!tests/golden/synthetic/**/*.synthetic.json
+
+# Logs
+*.log
+pnpm-debug.log*
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
