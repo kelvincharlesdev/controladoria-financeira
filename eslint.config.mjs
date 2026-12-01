@@ -8,7 +8,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 
-const nodeBuiltins = [...new Set(builtinModules.map((name) => name.replace(/^node:/, "")))];
+const nodeBuiltins = [...new Set(builtinModules.map((name) => name.replace(/^node:/, "")))]
+  .filter((name) => name !== "domain");
 const coreSafeGlobals = new Set(Object.keys(globals.es2024));
 const coreForbiddenGlobals = [
   ...new Set([...Object.keys(globals.browser), ...Object.keys(globals.node)]),
@@ -196,6 +197,12 @@ export default tseslint.config(
                 "node:*",
                 ...nodeBuiltins,
               ],
+              message: "The core layer must stay free of React, Next.js, and Node APIs.",
+            },
+          ],
+          paths: [
+            {
+              name: "domain",
               message: "The core layer must stay free of React, Next.js, and Node APIs.",
             },
           ],
