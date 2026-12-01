@@ -69,15 +69,15 @@ export default tseslint.config(
         typescript: { project: "./tsconfig.json" },
       },
       "boundaries/elements": [
-        { type: "core-format", pattern: "core/format" },
-        { type: "core", pattern: "core" },
-        { type: "types", pattern: "types" },
-        { type: "app", pattern: "app" },
-        { type: "containers", pattern: "containers" },
-        { type: "blocks", pattern: "blocks" },
-        { type: "components", pattern: "components" },
-        { type: "hooks", pattern: "hooks" },
-        { type: "state", pattern: "state" },
+        { type: "core-format", pattern: "src/core/format" },
+        { type: "core", pattern: "src/core" },
+        { type: "types", pattern: "src/types" },
+        { type: "app", pattern: "src/app" },
+        { type: "containers", pattern: "src/containers" },
+        { type: "blocks", pattern: "src/blocks" },
+        { type: "components", pattern: "src/components" },
+        { type: "hooks", pattern: "src/hooks" },
+        { type: "state", pattern: "src/state" },
         { type: "tests", pattern: "tests" },
       ],
       "boundaries/ignore": ["**/*.spec.ts", "**/*.spec.tsx"],
@@ -178,7 +178,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["core/**/*.{ts,tsx}"],
+    files: ["src/core/**/*.{ts,tsx}"],
     ignores: ["**/*.spec.ts", "**/*.spec.tsx"],
     rules: {
       "no-restricted-imports": [

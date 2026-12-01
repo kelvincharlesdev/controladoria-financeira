@@ -33,16 +33,16 @@ Workflow: OpenSpec changes in `openspec/changes/`; each change ends with
 
 ## Architecture
 
-- `app/` is the thin Next.js route layer. One route `/` hosts the seven tabs.
-- `containers/` compose screens and own page-level state; `blocks/` compose
-  sections; `components/` are reusable presentational units.
-- `types/` is the leaf contract layer: Zod schemas and `type = z.infer` types.
-  It must not import app, UI, or core code.
-- `core/` is pure TypeScript: domain rules, import, persistence, seed, format.
-  It must not import React, Next, or browser APIs. `core/format` is the only
-  core slice UI may import directly.
-- `state/` owns the provider and reducer; `hooks/` exposes read/select helpers.
-  One writer (`AppDataProvider`) persists data; components never write
+- `src/app/` is the thin Next.js route layer. One route `/` hosts the seven tabs.
+- `src/containers/` compose screens and own page-level state; `src/blocks/`
+  compose sections; `src/components/` are reusable presentational units.
+- `src/types/` is the leaf contract layer: Zod schemas and `type = z.infer`
+  types. It must not import app, UI, or core code.
+- `src/core/` is pure TypeScript: domain rules, import, persistence, seed,
+  format. It must not import React, Next, or browser APIs. `src/core/format` is
+  the only core slice UI may import directly.
+- `src/state/` owns the provider and reducer; `src/hooks/` exposes read/select
+  helpers. One writer (`AppDataProvider`) persists data; components never write
   `localStorage` directly.
 - `tests/` holds fixtures, golden JSON, and helpers. Unit specs are colocated
   next to the code as `*.spec.ts` / `*.spec.tsx`.
@@ -123,7 +123,7 @@ stripping; `normalizeText` itself preserves punctuation for display:
 - Files and folders in `kebab-case`; components in `PascalCase`; one folder per
   cohesive module/component.
 - Use the `@/` alias. Use explicit barrels. Do not add a new formatting helper
-  when an existing one in `core/format` fits.
+  when an existing one in `src/core/format` fits.
 - Prefer server components; add `"use client"` only where interaction or browser
   APIs require it. Never access `window`/`document` during render.
 - React escapes text by default. If `dangerouslySetInnerHTML` is unavoidable,

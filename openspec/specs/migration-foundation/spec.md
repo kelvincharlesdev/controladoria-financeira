@@ -37,11 +37,11 @@ The project SHALL enforce strict TypeScript and import boundaries between contra
 - **THEN** it SHALL finish with zero TypeScript errors
 
 #### Scenario: Domain layer has no React or DOM dependency
-- **WHEN** files under `core/` are linted
+- **WHEN** files under `src/core/` are linted
 - **THEN** imports of React, Next, `document`, `window`, `localStorage`, browser-only APIs, JSX, dynamic `import()`, `require()`, or host globals SHALL fail the lint
 
 #### Scenario: UI does not import domain or import engines
-- **WHEN** files under `components/` import from `core/domain` or `core/import`
+- **WHEN** files under `src/components/` import from `src/core/domain` or `src/core/import`
 - **THEN** the boundary lint SHALL report an error
 
 ### Requirement: Frozen legacy reference

@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@": path.resolve(process.cwd()),
+      "@": path.resolve(process.cwd(), "src"),
     },
   },
   test: {
@@ -14,7 +14,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      include: ["core/**/*.ts", "types/**/*.ts"],
+      include: ["src/core/**/*.ts", "src/types/**/*.ts"],
       exclude: ["**/*.spec.ts", "**/*.spec.tsx"],
     },
   },

@@ -6,7 +6,7 @@ context: |
   Target: Next.js 16.4.6, React 19.3, TypeScript 6.0.3 (fallback from 7.0.2 for tooling compatibility), Tailwind CSS 4.3.5, Chart.js 4.4.7, SheetJS 0.20.3, Zod 4.6.7, Vitest 5.1.2, pnpm 10.22.
   Scope: seven screens only (Início, Inadimplência, Faturamento×Despesas, Orçamento×Realizado, Indicadores, Endividamento, Precificação), five spreadsheet parsers, ACTIVE_MONTHS, localStorage. Year 2026 is fixed.
   Out of scope: login, users, backend, database, API, multi-year, data editing, dark mode, PDF, visual redesign, "Baixar HTML revisado", Playwright/e2e.
-  Architecture: app/ -> containers/ -> blocks/ -> components/; core/ (domain, import, format, persistence, seed) is pure and imports no React/Next/DOM; types/ holds global Zod contracts; state/ stores the provider and reducer; tests/ holds fixtures, golden, and helpers.
+  Architecture: src/app/ -> src/containers/ -> src/blocks/ -> src/components/; src/core/ (domain, import, format, persistence, seed) is pure and imports no React/Next/DOM; src/types/ holds global Zod contracts; src/state/ stores the provider and reducer; tests/ holds fixtures, golden, and helpers.
   Conventions: code, tests, comments, and commits in English; UI and data in pt-BR; kebab-case files/folders; PascalCase components; colocated *.spec.ts(x); explicit barrels; no global reformatting.
   Privacy: planilhas/, tests/fixtures/private/, and tests/golden/private/ are never committed or bundled.
   Parity: preserve legacy calculations, thresholds, texts, warnings, and Intl formatting exactly. Parsing may differ only where documented (debt 5+G) and must match the legacy golden for 6+H.
