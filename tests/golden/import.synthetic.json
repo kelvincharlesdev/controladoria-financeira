@@ -1,0 +1,353 @@
+{
+  "input": {
+    "name": "planilha-20260115.xlsx"
+  },
+  "options": {
+    "now": "2026-02-01T12:00:00.000Z",
+    "today": "2026-03-15"
+  },
+  "expected": {
+    "activeMonths": [
+      "Janeiro",
+      "Fevereiro"
+    ],
+    "expenseGroups": [
+      {
+        "dre": "Administrativas",
+        "category": "Aluguel",
+        "actual": [
+          100,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "dre": "Administrativas",
+        "category": "Luz",
+        "actual": [
+          50,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "budgetActualGroups": [
+      {
+        "dre": "Administrativas",
+        "category": "Administrativas",
+        "actual": [
+          150,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "budgetGroups": [
+      {
+        "dre": "Aluguel",
+        "category": "Aluguel",
+        "actual": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "budget": [
+          10,
+          5,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "annualBudget": 120,
+        "share": 0
+      },
+      {
+        "dre": "Administrativas",
+        "category": "Administrativas",
+        "actual": [
+          150,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "budget": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "annualBudget": 0,
+        "share": 0
+      }
+    ],
+    "delinquency": [
+      {
+        "month": "Janeiro",
+        "creditors": [
+          {
+            "name": "Credor A",
+            "deposited": 100,
+            "returned": 10
+          },
+          {
+            "name": "Credor B",
+            "deposited": 50,
+            "returned": 0
+          }
+        ]
+      }
+    ],
+    "indicators": [
+      {
+        "id": "current",
+        "name": "Liquidez Corrente",
+        "min": 2.5,
+        "max": 3.2,
+        "formula": "Ativo Circulante / Passivo Circulante",
+        "values": [
+          2.1,
+          2.2,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "history": [
+          {
+            "date": "2026-01-31T03:00:00.000Z",
+            "value": 2.1
+          },
+          {
+            "date": "2026-02-28T03:00:00.000Z",
+            "value": 2.2
+          }
+        ]
+      }
+    ],
+    "revenue": {
+      "months": [
+        "Janeiro",
+        "Fevereiro"
+      ],
+      "channels": [
+        {
+          "channel": "Atacado",
+          "months": [
+            {
+              "month": "Janeiro",
+              "revenue": 100,
+              "target": 80
+            },
+            {
+              "month": "Fevereiro",
+              "revenue": 10,
+              "target": 5
+            }
+          ]
+        },
+        {
+          "channel": "Marketplace",
+          "months": [
+            {
+              "month": "Janeiro",
+              "revenue": 50,
+              "target": 20
+            },
+            {
+              "month": "Fevereiro",
+              "revenue": 0,
+              "target": 5
+            }
+          ]
+        }
+      ],
+      "totals": [
+        {
+          "month": "Janeiro",
+          "revenue": 200,
+          "target": 100
+        },
+        {
+          "month": "Fevereiro",
+          "revenue": 10,
+          "target": 10
+        }
+      ],
+      "hasTargets": true,
+      "sourceLayout": "monthly-matrix-with-goals-v2",
+      "reconciliation": [
+        {
+          "month": "Janeiro",
+          "channelsTotal": 150,
+          "total": 200,
+          "difference": 50
+        },
+        {
+          "month": "Fevereiro",
+          "channelsTotal": 10,
+          "total": 10,
+          "difference": 0
+        }
+      ],
+      "targetReconciliation": [
+        {
+          "month": "Janeiro",
+          "mappedTarget": 100,
+          "totalTarget": 100,
+          "difference": 0
+        },
+        {
+          "month": "Fevereiro",
+          "mappedTarget": 10,
+          "totalTarget": 10,
+          "difference": 0
+        }
+      ],
+      "targetMapping": [
+        {
+          "channel": "Atacado",
+          "sourceRows": [
+            "Atacado"
+          ]
+        },
+        {
+          "channel": "Marketplace",
+          "sourceRows": [
+            "Marketplace"
+          ]
+        }
+      ]
+    },
+    "debtProjection": {
+      "institutions": [
+        "Santander",
+        "Itaú",
+        "Bradesco",
+        "BB",
+        "Caixa"
+      ],
+      "months": [
+        {
+          "month": "2026-01",
+          "values": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "total": 15
+        },
+        {
+          "month": "2026-02",
+          "values": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "total": 10
+        }
+      ]
+    },
+    "dataQuality": {
+      "source": [
+        "planilha-20260115.xlsx"
+      ],
+      "importedAt": "2026-02-01T12:00:00.000Z",
+      "baseCutoffDate": "2026-01-15",
+      "warnings": [
+        "Soma por categoria: 1 linha(s) inválida(s) foram descartadas.",
+        "Despesa Janeiro: a linha total da planilha (R$ 999,00) difere do total gerencial reconstruído pelas categorias (R$ 150,00) em R$ 849,00. O dashboard ignorou a linha total e usou as categorias.",
+        "Faturamento Janeiro: o Total (R$ 200,00) difere da soma dos canais (R$ 150,00) em R$ 50,00. O dashboard manteve a coluna Total como referência."
+      ],
+      "audit": {
+        "expenseSource": "Soma por categoria · reconstrução por categoria (linha Total ignorada)",
+        "expenseRows": 2,
+        "budgetRows": 1,
+        "budgetStructure": "Grupo Omie",
+        "revenueMonths": [
+          "Janeiro",
+          "Fevereiro"
+        ],
+        "revenueChannels": [
+          "Atacado",
+          "Marketplace"
+        ],
+        "indicatorLastDate": "2026-02-28",
+        "revenueLayout": "monthly-matrix-with-goals-v2"
+      }
+    },
+    "warnings": [
+      "Soma por categoria: 1 linha(s) inválida(s) foram descartadas.",
+      "Despesa Janeiro: a linha total da planilha (R$ 999,00) difere do total gerencial reconstruído pelas categorias (R$ 150,00) em R$ 849,00. O dashboard ignorou a linha total e usou as categorias.",
+      "Faturamento Janeiro: o Total (R$ 200,00) difere da soma dos canais (R$ 150,00) em R$ 50,00. O dashboard manteve a coluna Total como referência."
+    ]
+  }
+}

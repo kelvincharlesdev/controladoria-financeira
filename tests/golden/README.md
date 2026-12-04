@@ -38,3 +38,13 @@ const golden = loadPrivateGolden<{ cheques: unknown }>("planilha-exemplo-1.json"
 
 Compare numbers with `expectDeepClose(actual, expected)` from
 `tests/helpers/golden.ts`; the default tolerance is `1e-6`.
+
+## Import parity capture
+
+`tests/import-private-parity.spec.ts` reads
+`tests/golden/private/import-private.json` shaped as
+`{ input, options, expected }`, where `input` names a workbook under
+`tests/fixtures/private/` and `expected` is the `importWorkbooks(...).data`
+payload. An optional ignored `tests/fixtures/private/creditor-aliases.json`
+supplies the real alias table. Missing capture or workbook files skip the test;
+never commit either file.

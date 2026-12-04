@@ -9,6 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    env: { TZ: "America/Sao_Paulo" },
     include: ["**/*.spec.ts", "**/*.spec.tsx"],
     exclude: ["node_modules", ".next", "out", "legacy"],
     coverage: {
