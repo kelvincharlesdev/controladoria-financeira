@@ -1,0 +1,54 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import { AppProvider } from "@/containers/app-provider";
+
+import { AppShell } from "./app-shell";
+
+function renderShell(): string {
+  return renderToStaticMarkup(
+    <AppProvider>
+      <AppShell />
+    </AppProvider>,
+  );
+}
+
+describe("AppShell", () => {
+  it("renders the seven legacy targets", () => {
+    const html = renderShell();
+
+    for (const label of [
+      "Início",
+      "Inadimplência",
+      "Faturamento x Despesas",
+      "Orçamento x Realizado",
+      "Indicadores",
+      "Gestão do Endividamento",
+      "Precificação",
+    ]) {
+      expect(html).toContain(label);
+    }
+  });
+
+  it("marks exactly one active target", () => {
+    const html = renderShell();
+    const activeMatches = html.match(/aria-current="page"/g) ?? [];
+
+    expect(activeMatches).toHaveLength(1);
+  });
+
+  it("renders a pt-BR placeholder without fabricated values", () => {
+    const html = renderShell();
+
+    expect(html).toContain("Análise em migração");
+    expect(html).toContain("Nenhum indicador é exibido");
+    expect(html).not.toContain("R$");
+  });
+
+  it("renders the base summary", () => {
+    const html = renderShell();
+
+    expect(html).toContain("Base ativa");
+    expect(html).toContain("base-sintetica.xlsx");
+  });
+});
