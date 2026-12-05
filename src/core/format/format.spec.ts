@@ -6,6 +6,7 @@ import {
   escapeHtml,
   formatCurrency,
   formatCurrencyDetailed,
+  formatDateTime,
   formatNumber,
   formatPercent,
   normalizeText,
@@ -43,6 +44,12 @@ describe("currency formatters", () => {
   it("formats compact currency", () => {
     expect(compactCurrency(1_234_567)).toBe(`R$${NBSP}1,2${NBSP}mi`);
     expect(compactCurrency(1_234_567_890)).toBe(`R$${NBSP}1,2${NBSP}bi`);
+  });
+
+  it("formats timestamps in legacy short date and time", () => {
+    expect(formatDateTime("2026-01-01T15:00:00.000Z")).toBe("01/01/2026, 12:00");
+    expect(formatDateTime(null)).toBeNull();
+    expect(formatDateTime("not a date")).toBeNull();
   });
 });
 
