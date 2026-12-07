@@ -1,0 +1,113 @@
+## ADDED Requirements
+
+### Requirement: Import trigger
+
+The shell SHALL expose an "Importar planilhas" control in the header actions that opens the import dialog. It SHALL NOT expose "Baixar HTML revisado" or any HTML export control, and it SHALL NOT add a reset control that the legacy header does not have.
+
+#### Scenario: Trigger opens the import dialog
+- **WHEN** the user activates "Importar planilhas"
+- **THEN** the import dialog SHALL open with its title and file picker visible
+
+#### Scenario: No HTML export control
+- **WHEN** the header actions are inspected
+- **THEN** they SHALL contain the import trigger and SHALL NOT contain "Baixar HTML revisado"
+
+#### Scenario: Trigger is keyboard operable
+- **WHEN** the user reaches the header actions with the keyboard
+- **THEN** the import trigger SHALL be focusable and SHALL open the dialog when activated
+
+### Requirement: Import dialog and file selection
+
+The dialog SHALL be a labelled modal with an accessible name, accept multiple `.xlsx`/`.xls` files, list the selected file names, and offer pt-BR "Cancelar" and "Processar arquivos" actions. Cancelar SHALL close the dialog without changing application data.
+
+#### Scenario: Multiple selected files are listed
+- **WHEN** the user selects two workbooks in the picker
+- **THEN** the dialog SHALL list both file names before processing
+
+#### Scenario: Cancel leaves data unchanged
+- **WHEN** the user activates "Cancelar" after selecting files
+- **THEN** the dialog SHALL close and the current application data SHALL be unchanged
+
+#### Scenario: Empty selection is rejected
+- **WHEN** the user activates "Processar arquivos" with no files selected
+- **THEN** the dialog SHALL show a pt-BR prompt to select at least one spreadsheet and SHALL NOT invoke the import engine
+
+#### Scenario: Only spreadsheet files are offered
+- **WHEN** the file picker is inspected
+- **THEN** it SHALL accept only `.xlsx` and `.xls` files and SHALL allow multiple selection
+
+### Requirement: All-or-nothing application
+
+On "Processar arquivos" the panel SHALL read the selected files into workbook inputs, invoke the import engine with an injected import time, and apply the result only when the result is successful. On success it SHALL map the imported payload to the `AppData` contract through the provider's single writer; on failure it SHALL keep the current data unchanged and SHALL NOT persist partial data. Warnings alone SHALL NOT block a successful import.
+
+#### Scenario: Successful import replaces provider data
+- **WHEN** every selected workbook parses, the merged data validates, and the provider receives the mapped payload
+- **THEN** the active application data SHALL be replaced and the provider SHALL derive active months from the new data
+
+#### Scenario: Failure keeps the previous data
+- **WHEN** any workbook fails to parse or the merged data fails validation
+- **THEN** the application data SHALL remain the previous data and no partial payload SHALL be applied
+
+#### Scenario: Warnings do not block
+- **WHEN** the import result is successful but carries warnings
+- **THEN** the data SHALL be applied and the warnings SHALL be reported
+
+#### Scenario: Mapped payload satisfies the data contract
+- **WHEN** a successful import is converted to `AppData`
+- **THEN** import-only fields such as `budgetActualGroups` and `activeMonths` SHALL NOT be persisted in application data
+
+#### Scenario: Import time is injected
+- **WHEN** the panel invokes the import engine
+- **THEN** it SHALL supply the current time and date rather than letting the engine read a clock
+
+### Requirement: Import feedback
+
+On success the dialog SHALL close and the panel SHALL announce a pt-BR message that includes the last active month and the warning count, while the existing base summary SHALL reflect the new source, import time, and warning count. On failure the dialog SHALL remain open, SHALL list every returned error in pt-BR, and SHALL keep the previous data. While processing, the panel SHALL indicate a busy state and SHALL prevent duplicate submissions.
+
+#### Scenario: Success feedback reports warnings and last month
+- **WHEN** an import succeeds with warnings
+- **THEN** the user SHALL see a pt-BR success message naming the last active month and the warning count
+
+#### Scenario: Failure feedback lists errors
+- **WHEN** an import fails
+- **THEN** the dialog SHALL remain open and SHALL list every error message returned by the import engine
+
+#### Scenario: Base summary updates
+- **WHEN** an import succeeds
+- **THEN** the base summary SHALL show the new source file names, formatted import time, and warning count
+
+#### Scenario: Busy state prevents duplicates
+- **WHEN** an import is in progress
+- **THEN** the Processar and Cancelar controls SHALL be disabled until the result is handled
+
+### Requirement: Accessible dialog behavior
+
+The dialog SHALL move focus into the dialog when it opens, SHALL be dismissible with the Escape key, and SHALL return focus to the import trigger when it closes. The dialog SHALL use `role="dialog"` with `aria-modal="true"` and an accessible title, and feedback messages SHALL be exposed through a polite live region.
+
+#### Scenario: Focus enters and returns
+- **WHEN** the dialog opens and later closes
+- **THEN** focus SHALL move into the dialog on open and return to the import trigger on close
+
+#### Scenario: Escape cancels
+- **WHEN** the dialog is open and the user presses Escape
+- **THEN** the dialog SHALL close without applying data
+
+#### Scenario: Feedback is announced
+- **WHEN** a success or error message is rendered
+- **THEN** it SHALL be placed in a live region so assistive technology announces it
+
+### Requirement: In-memory processing and boundaries
+
+The panel SHALL process selected files in memory only, SHALL NOT send workbook data over the network, SHALL NOT log workbook contents or real file names, and SHALL persist data only through the existing provider envelope. Containers SHALL invoke the import engine through `src/state` and SHALL NOT import `src/core/import` directly.
+
+#### Scenario: No network transport
+- **WHEN** an import runs
+- **THEN** no workbook data SHALL be sent over the network
+
+#### Scenario: Single writer persists
+- **WHEN** an import succeeds
+- **THEN** persistence SHALL occur only through the provider's existing v12 envelope
+
+#### Scenario: Layer boundary holds
+- **WHEN** the import panel and its components are linted
+- **THEN** no container or component SHALL import `src/core/import` directly and no boundary violation SHALL be reported
