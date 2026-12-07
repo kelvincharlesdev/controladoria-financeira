@@ -7,4 +7,5 @@ export * from "./expenses";
 export * from "./import";
 export * from "./indicators";
 export * from "./months";
+export * from "./pricing";
 export * from "./revenue";

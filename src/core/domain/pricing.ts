@@ -1,7 +1,7 @@
 import { normalizeText, sum } from "@/core/format";
 import { MONTHS } from "@/types";
 
-import type { ExpenseGroup } from "@/types";
+import type { ExpenseGroup, PricingCompositionGroup, PricingScenario } from "@/types";
 import type { MonthRange } from "./month-selection";
 
 export const PRICE_LABOR_CATEGORIES: ReadonlySet<string> = new Set(
@@ -190,4 +190,56 @@ export function pricingForRange(
     laborAverage: count > 0 ? laborTotal / count : 0,
     otherAverage: count > 0 ? otherTotal / count : 0,
   };
+}
+
+export const PRICE_SCENARIOS = [5000, 5500, 5800, 6000, 6800, 7500] as const;
+
+export function pricingScenarios(average: number): PricingScenario[] {
+  return PRICE_SCENARIOS.map((pieces, index) => ({
+    pieces,
+    costPerPiece: pieces > 0 ? average / pieces : 0,
+    highlighted: index === 3,
+  }));
+}
+
+export function pricingComposition(
+  groups: readonly ExpenseGroup[],
+  range: MonthRange,
+): PricingCompositionGroup[] {
+  const labor = laborPricingItems(groups);
+  const other = otherPricingItems(groups);
+
+  const buildGroup = (
+    key: string,
+    name: string,
+    items: readonly ExpenseGroup[],
+  ): PricingCompositionGroup | null => {
+    const categories = items
+      .map((item) => ({
+        name: item.category,
+        total: pricingPeriodTotal([item], range),
+      }))
+      .filter((category) => category.total !== 0)
+      .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+    const total = categories.reduce((groupTotal, category) => groupTotal + category.total, 0);
+
+    if (total === 0) return null;
+
+    return { key, name, total, categories };
+  };
+
+  const composition: PricingCompositionGroup[] = [];
+  const laborGroup = buildGroup("price-group-0", "Despesas com Pessoal", labor);
+  if (laborGroup) composition.push(laborGroup);
+
+  Object.keys(PRICE_OTHER_CATEGORIES).forEach((name, index) => {
+    const items = other.filter(
+      (item) => normalizeText(item.dre) === normalizeText(name),
+    );
+    const group = buildGroup(`price-group-${index + 1}`, name, items);
+    if (group) composition.push(group);
+  });
+
+  return composition;
 }
