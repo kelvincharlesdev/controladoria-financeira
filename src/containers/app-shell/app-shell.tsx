@@ -7,6 +7,7 @@ import { BaseSummary } from "@/components/base-summary";
 import { PlaceholderPage } from "@/components/placeholder-page";
 import { TopBar } from "@/components/top-bar";
 import { ImportPanel } from "@/containers/import-panel";
+import { PricingPage } from "@/containers/pricing-page";
 import { useActiveMonths, useDataQuality } from "@/hooks";
 
 import { APP_TABS, DEFAULT_APP_TAB, findAppTab, isAppTabKey, type AppTabKey } from "./tabs";
@@ -32,7 +33,11 @@ export function AppShell() {
         />
         <main className="flex min-w-0 flex-col gap-4">
           <BaseSummary dataQuality={dataQuality} activeMonths={activeMonths} />
-          <PlaceholderPage title={activeTab.title} description={activeTab.description} />
+          {activeKey === "precificacao" ? (
+            <PricingPage />
+          ) : (
+            <PlaceholderPage title={activeTab.title} description={activeTab.description} />
+          )}
         </main>
       </div>
     </div>
