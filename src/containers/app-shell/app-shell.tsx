@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app-nav";
 import { BaseSummary } from "@/components/base-summary";
 import { PlaceholderPage } from "@/components/placeholder-page";
 import { TopBar } from "@/components/top-bar";
+import { ImportPanel } from "@/containers/import-panel";
 import { useActiveMonths, useDataQuality } from "@/hooks";
 
 import { APP_TABS, DEFAULT_APP_TAB, findAppTab, isAppTabKey, type AppTabKey } from "./tabs";
@@ -22,7 +23,7 @@ export function AppShell() {
 
   return (
     <div className="min-h-screen">
-      <TopBar />
+      <TopBar actions={<ImportPanel />} />
       <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 md:grid-cols-[15rem_1fr]">
         <AppNav
           items={APP_TABS.map(({ key, label }) => ({ key, label }))}

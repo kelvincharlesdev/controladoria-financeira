@@ -51,4 +51,12 @@ describe("AppShell", () => {
     expect(html).toContain("Base ativa");
     expect(html).toContain("base-sintetica.xlsx");
   });
+
+  it("renders the import trigger without an HTML export control", () => {
+    const html = renderShell();
+
+    expect(html).toContain("Importar planilhas");
+    expect(html).not.toContain("Baixar HTML revisado");
+    expect(html).not.toContain("Redefinir");
+  });
 });
