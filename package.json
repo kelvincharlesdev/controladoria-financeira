@@ -21,6 +21,7 @@
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
   },
   "dependencies": {
+    "chart.js": "4.4.7",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
