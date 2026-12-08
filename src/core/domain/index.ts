@@ -7,3 +7,4 @@ export * from "./pricing";
 export * from "./debt";
 export * from "./indicators";
 export * from "./health";
+export * from "./home";
