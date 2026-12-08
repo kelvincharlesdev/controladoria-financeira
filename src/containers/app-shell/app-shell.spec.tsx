@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest";
 import { AppProvider } from "@/containers/app-provider";
 
 import { AppShell } from "./app-shell";
+import type { AppTabKey } from "./tabs";
 
-function renderShell(): string {
+function renderShell(initialKey?: AppTabKey): string {
   return renderToStaticMarkup(
     <AppProvider>
-      <AppShell />
+      <AppShell initialKey={initialKey} />
     </AppProvider>,
   );
 }
@@ -43,6 +44,15 @@ describe("AppShell", () => {
     expect(html).toContain("Análise em migração");
     expect(html).toContain("Nenhum indicador é exibido");
     expect(html).not.toContain("R$");
+  });
+
+  it("renders Início for the home tab", () => {
+    const html = renderShell("home");
+
+    expect(html).toContain("Período de análise");
+    expect(html).toContain("Receita Líquida");
+    expect(html).toContain("Indicadores Financeiros");
+    expect(html).not.toContain("Análise em migração");
   });
 
   it("renders the base summary", () => {
