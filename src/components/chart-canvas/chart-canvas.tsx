@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { formatCurrencyDetailed, formatPercent } from "@/core/format";
+
 export type ChartSeriesKind = "bar" | "line";
 export type ChartAxisFormat = "compact" | "percent";
 export type ChartAxisId = "value" | "rate";
@@ -12,6 +14,8 @@ export interface ChartSeries {
   data: readonly (number | null)[];
   color: string;
   axis?: ChartAxisId;
+  colors?: readonly string[];
+  maxBarThickness?: number;
 }
 
 export interface ChartAxis {
@@ -26,6 +30,8 @@ export interface ChartCanvasProps {
   series: readonly ChartSeries[];
   axes?: readonly ChartAxis[];
   summary?: string;
+  indexAxis?: "x" | "y";
+  showLegend?: boolean;
 }
 
 interface ChartLike {
@@ -33,6 +39,12 @@ interface ChartLike {
 }
 
 type ChartConstructor = new (canvas: HTMLCanvasElement, config: unknown) => ChartLike;
+
+interface TooltipItemContext {
+  datasetIndex: number;
+  raw: unknown;
+  parsed: { x: number | string; y: number | string };
+}
 
 const DEFAULT_AXES: readonly ChartAxis[] = [{ id: "value", format: "compact", position: "left" }];
 
@@ -43,8 +55,62 @@ function compactAxisTick(value: number): string {
   return String(value);
 }
 
-function buildOptions(axes: readonly ChartAxis[]): Record<string, unknown> {
+function buildOptions(
+  axes: readonly ChartAxis[],
+  indexAxis: "x" | "y",
+  showLegend: boolean,
+  series: readonly ChartSeries[],
+): Record<string, unknown> {
   const axisList = axes.length ? axes : DEFAULT_AXES;
+  const legend = {
+    display: showLegend,
+    position: "top",
+    labels: { boxWidth: 8, font: { size: 10 } },
+  };
+  const tooltip = {
+    callbacks: {
+      label: (context: TooltipItemContext) => {
+        const item = series[context.datasetIndex];
+        const raw =
+          typeof context.raw === "number"
+            ? context.raw
+            : Number(indexAxis === "y" ? context.parsed.x : context.parsed.y);
+        const value = Number.isFinite(raw) ? raw : 0;
+        const formatted =
+          item?.axis === "rate" ? formatPercent(value / 100) : formatCurrencyDetailed(value);
+
+        return `${item?.label ?? ""}: ${formatted}`;
+      },
+    },
+  };
+
+  if (indexAxis === "y") {
+    const valueAxis = axisList[0];
+    const valueFormat = valueAxis?.format ?? "compact";
+
+    return {
+      indexAxis: "y",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend, tooltip },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: "#edf0f3" },
+          ticks: {
+            font: { size: 9 },
+            callback: (value: number | string) =>
+              valueFormat === "percent" ? `${value}%` : compactAxisTick(Number(value)),
+          },
+        },
+        y: {
+          grid: { display: false },
+          ticks: { font: { size: 9 } },
+        },
+      },
+    };
+  }
+
   const scales: Record<string, unknown> = {
     x: { grid: { display: false }, ticks: { font: { size: 9 } } },
   };
@@ -65,32 +131,35 @@ function buildOptions(axes: readonly ChartAxis[]): Record<string, unknown> {
   return {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: {
-        display: true,
-        position: "top",
-        labels: { boxWidth: 8, font: { size: 10 } },
-      },
-    },
+    plugins: { legend, tooltip },
     scales,
   };
 }
 
-function buildDatasets(series: readonly ChartSeries[]): Record<string, unknown>[] {
-  return series.map((item) => ({
-    type: item.kind,
-    label: item.label,
-    data: [...item.data],
-    backgroundColor: item.color,
-    borderColor: item.color,
-    borderRadius: item.kind === "bar" ? 5 : 0,
-    borderWidth: item.kind === "line" ? 2 : undefined,
-    pointBackgroundColor: item.color,
-    pointRadius: item.kind === "line" ? 3 : undefined,
-    tension: item.kind === "line" ? 0.3 : undefined,
-    fill: false,
-    yAxisID: item.axis ?? "value",
-  }));
+function buildDatasets(
+  series: readonly ChartSeries[],
+  indexAxis: "x" | "y",
+): Record<string, unknown>[] {
+  return series.map((item) => {
+    const dataset: Record<string, unknown> = {
+      type: item.kind,
+      label: item.label,
+      data: [...item.data],
+      backgroundColor: item.colors ? [...item.colors] : item.color,
+      borderColor: item.color,
+      borderRadius: item.kind === "bar" ? 5 : 0,
+      borderWidth: item.kind === "line" ? 2 : undefined,
+      pointBackgroundColor: item.color,
+      pointRadius: item.kind === "line" ? 3 : undefined,
+      tension: item.kind === "line" ? 0.3 : undefined,
+      fill: false,
+      maxBarThickness: item.maxBarThickness,
+    };
+
+    if (indexAxis === "x") dataset.yAxisID = item.axis ?? "value";
+
+    return dataset;
+  });
 }
 
 export function ChartCanvas({
@@ -99,9 +168,11 @@ export function ChartCanvas({
   series,
   axes = DEFAULT_AXES,
   summary,
+  indexAxis = "x",
+  showLegend = indexAxis !== "y",
 }: ChartCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const configKey = JSON.stringify({ labels, series, axes });
+  const configKey = JSON.stringify({ labels, series, axes, indexAxis, showLegend });
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -111,6 +182,8 @@ export function ChartCanvas({
       labels: string[];
       series: ChartSeries[];
       axes: ChartAxis[];
+      indexAxis: "x" | "y";
+      showLegend: boolean;
     };
     let cancelled = false;
     let chart: ChartLike | null = null;
@@ -124,9 +197,9 @@ export function ChartCanvas({
           type: "bar",
           data: {
             labels: parsed.labels,
-            datasets: buildDatasets(parsed.series),
+            datasets: buildDatasets(parsed.series, parsed.indexAxis),
           },
-          options: buildOptions(parsed.axes),
+          options: buildOptions(parsed.axes, parsed.indexAxis, parsed.showLegend, parsed.series),
         });
       })
       .catch(() => undefined);
