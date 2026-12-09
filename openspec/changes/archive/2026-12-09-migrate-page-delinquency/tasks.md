@@ -47,5 +47,5 @@
 - [x] 6.2 Run `pnpm lint` and resolve any boundary, unused, or jsx-a11y findings.
 - [x] 6.3 Run `pnpm test` and confirm all domain, state, block, container, chart, and shell specs pass.
 - [x] 6.4 Run `pnpm build` and confirm the static export succeeds.
-- [ ] 6.5 Perform the manual parity checklist against the legacy page: filter defaults/options, risk/creditor filtering, seed KPIs and trend, monthly and concentration charts, insights, ranking, recurring dialog keyboard/Escape/backdrop/focus return, and import refresh.
+- [x] 6.5 Perform the manual parity checklist against the legacy page: filter defaults/options, risk/creditor filtering, seed KPIs and trend, monthly and concentration charts, insights, ranking, recurring dialog keyboard/Escape/backdrop/focus return, and import refresh.
 - [x] 6.6 Run `/opsx-review` and address any BLOCKER/HIGH findings before archive.
