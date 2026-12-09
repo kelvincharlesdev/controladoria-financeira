@@ -55,6 +55,21 @@ describe("AppShell", () => {
     expect(html).not.toContain("Análise em migração");
   });
 
+  it("renders Cheques devolvidos for the delinquency tab", () => {
+    const html = renderShell("cheques");
+
+    expect(html).toContain("Cheques devolvidos");
+    expect(html).toContain(
+      "Visão histórica de volume depositado, devoluções, reincidência e concentração por credor.",
+    );
+    expect(html).toContain("Filtros de inadimplência");
+    expect(html).toContain("Total depositado");
+    expect(html).toContain("Evolução mensal das devoluções");
+    expect(html).toContain("Concentração de devoluções");
+    expect(html).toContain("Ranking de risco");
+    expect(html).not.toContain("Análise em migração");
+  });
+
   it("renders the base summary", () => {
     const html = renderShell();
 

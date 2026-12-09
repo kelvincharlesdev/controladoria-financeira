@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app-nav";
 import { BaseSummary } from "@/components/base-summary";
 import { PlaceholderPage } from "@/components/placeholder-page";
 import { TopBar } from "@/components/top-bar";
+import { DelinquencyPage } from "@/containers/delinquency-page";
 import { HomePage } from "@/containers/home-page";
 import { ImportPanel } from "@/containers/import-panel";
 import { PricingPage } from "@/containers/pricing-page";
@@ -40,6 +41,8 @@ export function AppShell({ initialKey = DEFAULT_APP_TAB }: AppShellProps) {
           <BaseSummary dataQuality={dataQuality} activeMonths={activeMonths} />
           {activeKey === "home" ? (
             <HomePage onNavigate={handleSelect} />
+          ) : activeKey === "cheques" ? (
+            <DelinquencyPage />
           ) : activeKey === "precificacao" ? (
             <PricingPage />
           ) : (
