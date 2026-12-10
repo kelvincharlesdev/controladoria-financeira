@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ChartCanvas } from "./chart-canvas";
+import { ChartCanvas, buildDatasets } from "./chart-canvas";
 
 function renderChart(): string {
   return renderToStaticMarkup(
@@ -16,6 +16,29 @@ function renderChart(): string {
     />,
   );
 }
+
+describe("buildDatasets", () => {
+  it("applies borderDash only to dashed line series", () => {
+    const datasets = buildDatasets(
+      [
+        {
+          label: "Projeção",
+          kind: "line",
+          data: [1, 2],
+          color: "#ff1744",
+          dash: [7, 5],
+        },
+        { label: "Realizado", kind: "line", data: [1, 2], color: "#0f8f9d" },
+        { label: "Despesa", kind: "bar", data: [1, 2], color: "#2878bd", dash: [3, 5] },
+      ],
+      "x",
+    );
+
+    expect(datasets[0].borderDash).toEqual([7, 5]);
+    expect(datasets[1].borderDash).toBeUndefined();
+    expect(datasets[2].borderDash).toBeUndefined();
+  });
+});
 
 describe("ChartCanvas", () => {
   it("renders canvas markup without a DOM", () => {

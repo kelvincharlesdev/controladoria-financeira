@@ -16,6 +16,7 @@ export interface ChartSeries {
   axis?: ChartAxisId;
   colors?: readonly string[];
   maxBarThickness?: number;
+  dash?: readonly number[];
 }
 
 export interface ChartAxis {
@@ -136,7 +137,7 @@ function buildOptions(
   };
 }
 
-function buildDatasets(
+export function buildDatasets(
   series: readonly ChartSeries[],
   indexAxis: "x" | "y",
 ): Record<string, unknown>[] {
@@ -149,6 +150,7 @@ function buildDatasets(
       borderColor: item.color,
       borderRadius: item.kind === "bar" ? 5 : 0,
       borderWidth: item.kind === "line" ? 2 : undefined,
+      borderDash: item.kind === "line" && item.dash ? [...item.dash] : undefined,
       pointBackgroundColor: item.color,
       pointRadius: item.kind === "line" ? 3 : undefined,
       tension: item.kind === "line" ? 0.3 : undefined,
