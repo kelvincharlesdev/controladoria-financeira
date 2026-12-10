@@ -5,10 +5,15 @@ import {
   buildCategoryTotals,
   buildGroupTotals,
   concentration,
+  expenseCategoryTotals,
+  expenseDreOptions,
+  expenseVolatility,
   filterManagerialExpenseGroups,
   groupActualForRange,
   isFinancingCashMovement,
   isManagerialExpenseCategory,
+  linearTrend,
+  movingAverage,
   selectedMonthValues,
 } from "./expenses";
 import { selectMonthRange } from "./month-selection";
@@ -30,11 +35,15 @@ describe("managerial expense classification", () => {
   });
 
   it("keeps interest and fees as managerial expenses", () => {
-    ["Juros sobre Empréstimos", "Tarifas Bancárias", "IOF", "Juros e Multas", "Juros de Emprestimos Rotativo"].forEach(
-      (category) => {
-        expect(isManagerialExpenseCategory({ category })).toBe(true);
-      },
-    );
+    [
+      "Juros sobre Empréstimos",
+      "Tarifas Bancárias",
+      "IOF",
+      "Juros e Multas",
+      "Juros de Emprestimos Rotativo",
+    ].forEach((category) => {
+      expect(isManagerialExpenseCategory({ category })).toBe(true);
+    });
   });
 
   it("excludes financing movements through the filter", () => {
@@ -98,5 +107,52 @@ describe("expense aggregation", () => {
   it("computes concentration only with a positive total", () => {
     expect(concentration(25, 100)).toBe(0.25);
     expect(concentration(25, 0)).toBeNull();
+  });
+});
+
+describe("expense page helpers", () => {
+  it("derives sorted DRE options", () => {
+    const groups = [
+      { dre: "Despesas com Pessoal" },
+      { dre: "Despesas Administrativas" },
+      { dre: "Despesas com Pessoal" },
+    ];
+
+    expect(expenseDreOptions(groups)).toEqual(["Despesas Administrativas", "Despesas com Pessoal"]);
+  });
+
+  it("computes the legacy moving average", () => {
+    expect(movingAverage([100, 200, 300, 400])).toEqual([100, 150, 200, 300]);
+    expect(movingAverage([10, 20], 5)).toEqual([10, 15]);
+  });
+
+  it("computes the first/second-half linear trend", () => {
+    expect(linearTrend([6500, 6540, 6580, 6620, 6660, 6700])).toBeCloseTo(0.0183486, 6);
+    expect(linearTrend([100, 120, 140])).toBeCloseTo(0.1818182, 6);
+    expect(linearTrend([100])).toBe(0);
+    expect(linearTrend([])).toBe(0);
+  });
+
+  it("ranks category totals over the range", () => {
+    const range = selectMonthRange(MONTHS, 0, 1);
+    const groups = [
+      group("A", "Alpha", [10, 10]),
+      group("A", "Beta", [30, 0]),
+      group("B", "Gamma", [0, 0]),
+    ];
+
+    expect(expenseCategoryTotals(groups, range)).toEqual([
+      { category: "Beta", total: 30 },
+      { category: "Alpha", total: 20 },
+    ]);
+  });
+
+  it("finds the most volatile category", () => {
+    const range = selectMonthRange(MONTHS, 0, 1);
+    const groups = [group("A", "Steady", [100, 100]), group("A", "Spiky", [10, 30])];
+
+    expect(expenseVolatility(groups, range)).toEqual({ category: "Spiky", ratio: 0.5 });
+    expect(expenseVolatility([], range)).toBeNull();
+    expect(expenseVolatility(groups, selectMonthRange([], 0, 0))).toBeNull();
   });
 });
