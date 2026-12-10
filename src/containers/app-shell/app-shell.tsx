@@ -10,6 +10,7 @@ import { DelinquencyPage } from "@/containers/delinquency-page";
 import { HomePage } from "@/containers/home-page";
 import { ImportPanel } from "@/containers/import-panel";
 import { PricingPage } from "@/containers/pricing-page";
+import { RevenueExpensesPage } from "@/containers/revenue-expenses-page";
 import { useActiveMonths, useDataQuality } from "@/hooks";
 
 import { APP_TABS, DEFAULT_APP_TAB, findAppTab, isAppTabKey, type AppTabKey } from "./tabs";
@@ -43,6 +44,8 @@ export function AppShell({ initialKey = DEFAULT_APP_TAB }: AppShellProps) {
             <HomePage onNavigate={handleSelect} />
           ) : activeKey === "cheques" ? (
             <DelinquencyPage />
+          ) : activeKey === "despesas" ? (
+            <RevenueExpensesPage />
           ) : activeKey === "precificacao" ? (
             <PricingPage />
           ) : (

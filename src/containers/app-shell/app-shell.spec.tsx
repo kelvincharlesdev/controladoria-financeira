@@ -39,7 +39,7 @@ describe("AppShell", () => {
   });
 
   it("renders a pt-BR placeholder without fabricated values", () => {
-    const html = renderShell();
+    const html = renderShell("orcamento");
 
     expect(html).toContain("Análise em migração");
     expect(html).toContain("Nenhum indicador é exibido");
@@ -67,6 +67,17 @@ describe("AppShell", () => {
     expect(html).toContain("Evolução mensal das devoluções");
     expect(html).toContain("Concentração de devoluções");
     expect(html).toContain("Ranking de risco");
+    expect(html).not.toContain("Análise em migração");
+  });
+
+  it("renders Faturamento X Despesas for the despesas tab", () => {
+    const html = renderShell("despesas");
+
+    expect(html).toContain("Faturamento X Despesas");
+    expect(html).toContain("Período inicial");
+    expect(html).toContain("Grupo Omie");
+    expect(html).toContain("Faturamento acumulado");
+    expect(html).toContain("Projeção de faturamento — histórico e realizado");
     expect(html).not.toContain("Análise em migração");
   });
 
