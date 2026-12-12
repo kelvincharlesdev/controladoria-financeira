@@ -6,6 +6,7 @@ import { AppNav } from "@/components/app-nav";
 import { BaseSummary } from "@/components/base-summary";
 import { PlaceholderPage } from "@/components/placeholder-page";
 import { TopBar } from "@/components/top-bar";
+import { BudgetPage } from "@/containers/budget-page";
 import { DelinquencyPage } from "@/containers/delinquency-page";
 import { HomePage } from "@/containers/home-page";
 import { ImportPanel } from "@/containers/import-panel";
@@ -46,6 +47,8 @@ export function AppShell({ initialKey = DEFAULT_APP_TAB }: AppShellProps) {
             <DelinquencyPage />
           ) : activeKey === "despesas" ? (
             <RevenueExpensesPage />
+          ) : activeKey === "orcamento" ? (
+            <BudgetPage />
           ) : activeKey === "precificacao" ? (
             <PricingPage />
           ) : (

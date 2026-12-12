@@ -39,11 +39,23 @@ describe("AppShell", () => {
   });
 
   it("renders a pt-BR placeholder without fabricated values", () => {
-    const html = renderShell("orcamento");
+    const html = renderShell("indicadores");
 
     expect(html).toContain("Análise em migração");
     expect(html).toContain("Nenhum indicador é exibido");
     expect(html).not.toContain("R$");
+  });
+
+  it("renders Orçamento x Realizado for the orcamento tab", () => {
+    const html = renderShell("orcamento");
+
+    expect(html).toContain("Orçamento x realizado");
+    expect(html).toContain("Período inicial");
+    expect(html).toContain("Grupo Omie");
+    expect(html).toContain("Orçamento acumulado");
+    expect(html).toContain("Orçamento e realizado por mês");
+    expect(html).toContain("Execução orçamentária por Grupo Omie");
+    expect(html).not.toContain("Análise em migração");
   });
 
   it("renders Início for the home tab", () => {
