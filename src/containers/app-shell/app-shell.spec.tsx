@@ -39,11 +39,22 @@ describe("AppShell", () => {
   });
 
   it("renders a pt-BR placeholder without fabricated values", () => {
-    const html = renderShell("indicadores");
+    const html = renderShell("endividamento");
 
     expect(html).toContain("Análise em migração");
-    expect(html).toContain("Nenhum indicador é exibido");
+    expect(html).toContain("Projeção da dívida, pressão e cobertura.");
     expect(html).not.toContain("R$");
+  });
+
+  it("renders Indicadores financeiros for the indicadores tab", () => {
+    const html = renderShell("indicadores");
+
+    expect(html).toContain("Indicadores financeiros");
+    expect(html).toContain("Liquidez e solvência");
+    expect(html).toContain("Indicador no gráfico");
+    expect(html).toContain("Histórico dos indicadores");
+    expect(html).toContain("Indicadores gerenciais");
+    expect(html).not.toContain("Análise em migração");
   });
 
   it("renders Orçamento x Realizado for the orcamento tab", () => {

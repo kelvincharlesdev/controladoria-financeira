@@ -10,6 +10,7 @@ import { BudgetPage } from "@/containers/budget-page";
 import { DelinquencyPage } from "@/containers/delinquency-page";
 import { HomePage } from "@/containers/home-page";
 import { ImportPanel } from "@/containers/import-panel";
+import { IndicatorsPage } from "@/containers/indicators-page";
 import { PricingPage } from "@/containers/pricing-page";
 import { RevenueExpensesPage } from "@/containers/revenue-expenses-page";
 import { useActiveMonths, useDataQuality } from "@/hooks";
@@ -49,6 +50,8 @@ export function AppShell({ initialKey = DEFAULT_APP_TAB }: AppShellProps) {
             <RevenueExpensesPage />
           ) : activeKey === "orcamento" ? (
             <BudgetPage />
+          ) : activeKey === "indicadores" ? (
+            <IndicatorsPage />
           ) : activeKey === "precificacao" ? (
             <PricingPage />
           ) : (
