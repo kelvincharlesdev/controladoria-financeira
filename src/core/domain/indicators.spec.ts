@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Indicator } from "@/types";
 
 import {
+  INDICATOR_COLUMNS,
+  canonicalIndicatorKey,
   distanceToTarget,
   indicatorSnapshot,
   managerialTrend,
@@ -103,5 +105,48 @@ describe("indicator calculations", () => {
     expect(solvencyPercentage(160)).toBe(160);
     expect(solvencyPercentage(null)).toBeNull();
     expect(solvencyPercentage(Number.POSITIVE_INFINITY)).toBeNull();
+  });
+});
+
+describe("canonical indicator identity", () => {
+  it("keeps the legacy canonical column order and labels", () => {
+    expect(INDICATOR_COLUMNS.map((column) => column.id)).toEqual([
+      "current",
+      "dry",
+      "immediate",
+      "general",
+      "solvency",
+    ]);
+    expect(INDICATOR_COLUMNS.map((column) => column.label)).toEqual([
+      "Liquidez Corrente",
+      "Liquidez Seca",
+      "Liquidez Imediata",
+      "Liquidez Geral",
+      "Grau de Solvência",
+    ]);
+  });
+
+  it("resolves canonical ids directly", () => {
+    expect(canonicalIndicatorKey({ id: "current", name: "Qualquer nome" })).toBe("current");
+    expect(canonicalIndicatorKey({ id: "solvency", name: "Grau de Solvência" })).toBe("solvency");
+  });
+
+  it("resolves seed descriptive ids by normalized name", () => {
+    expect(canonicalIndicatorKey({ id: "current-liquidity", name: "Liquidez Corrente" })).toBe(
+      "current",
+    );
+    expect(canonicalIndicatorKey({ id: "quick-liquidity", name: "Liquidez Seca" })).toBe("dry");
+    expect(canonicalIndicatorKey({ id: "immediate-liquidity", name: "Liquidez Imediata" })).toBe(
+      "immediate",
+    );
+  });
+
+  it("folds accents and casing in display names", () => {
+    expect(canonicalIndicatorKey({ id: "x", name: "GRAU DE SOLVENCIA" })).toBe("solvency");
+    expect(canonicalIndicatorKey({ id: "x", name: "Liquidez  Geral " })).toBe("general");
+  });
+
+  it("returns null for unknown indicators", () => {
+    expect(canonicalIndicatorKey({ id: "other", name: "Outro indicador" })).toBeNull();
   });
 });

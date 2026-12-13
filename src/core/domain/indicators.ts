@@ -1,9 +1,42 @@
-import { average } from "@/core/format";
+import { average, normalizeText } from "@/core/format";
 import { MONTHS } from "@/types";
 
 import type { Indicator } from "@/types";
 import { indicatorTargetStatus } from "./health";
 import type { HealthStatus } from "./health";
+
+export const INDICATOR_KEYS = ["current", "dry", "immediate", "general", "solvency"] as const;
+export type IndicatorKey = (typeof INDICATOR_KEYS)[number];
+
+export const INDICATOR_COLUMNS: readonly { id: IndicatorKey; label: string }[] = [
+  { id: "current", label: "Liquidez Corrente" },
+  { id: "dry", label: "Liquidez Seca" },
+  { id: "immediate", label: "Liquidez Imediata" },
+  { id: "general", label: "Liquidez Geral" },
+  { id: "solvency", label: "Grau de Solvência" },
+];
+
+const INDICATOR_NAME_KEYS: Record<string, IndicatorKey> = {
+  "liquidez corrente": "current",
+  "liquidez seca": "dry",
+  "liquidez imediata": "immediate",
+  "liquidez geral": "general",
+  "grau de solvencia": "solvency",
+};
+
+export function isIndicatorKey(value: string): value is IndicatorKey {
+  return (INDICATOR_KEYS as readonly string[]).includes(value);
+}
+
+export function canonicalIndicatorKey(
+  indicator: Pick<Indicator, "id" | "name">,
+): IndicatorKey | null {
+  if (isIndicatorKey(indicator.id)) return indicator.id;
+
+  const nameKey = normalizeText(indicator.name).replace(/\s+/g, " ");
+
+  return INDICATOR_NAME_KEYS[nameKey] ?? null;
+}
 
 export interface NormalizedIndicatorPoint {
   date: Date;
