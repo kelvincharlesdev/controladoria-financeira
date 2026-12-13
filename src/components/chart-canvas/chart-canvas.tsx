@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-import { formatCurrencyDetailed, formatPercent } from "@/core/format";
+import { formatCurrencyDetailed, formatNumber, formatPercent } from "@/core/format";
 
 export type ChartSeriesKind = "bar" | "line";
-export type ChartAxisFormat = "compact" | "percent";
+export type ChartAxisFormat = "compact" | "percent" | "number";
 export type ChartAxisId = "value" | "rate";
 
 export interface ChartSeries {
@@ -23,6 +23,7 @@ export interface ChartAxis {
   id: ChartAxisId;
   format: ChartAxisFormat;
   position: "left" | "right";
+  beginAtZero?: boolean;
 }
 
 export interface ChartCanvasProps {
@@ -56,7 +57,7 @@ function compactAxisTick(value: number): string {
   return String(value);
 }
 
-function buildOptions(
+export function buildOptions(
   axes: readonly ChartAxis[],
   indexAxis: "x" | "y",
   showLegend: boolean,
@@ -77,8 +78,15 @@ function buildOptions(
             ? context.raw
             : Number(indexAxis === "y" ? context.parsed.x : context.parsed.y);
         const value = Number.isFinite(raw) ? raw : 0;
+        const axisFormat = item?.axis
+          ? (axisList.find((axis) => axis.id === item.axis)?.format ?? "compact")
+          : "compact";
         const formatted =
-          item?.axis === "rate" ? formatPercent(value / 100) : formatCurrencyDetailed(value);
+          axisFormat === "percent"
+            ? formatPercent(value / 100)
+            : axisFormat === "number"
+              ? formatNumber(value)
+              : formatCurrencyDetailed(value);
 
         return `${item?.label ?? ""}: ${formatted}`;
       },
@@ -88,6 +96,7 @@ function buildOptions(
   if (indexAxis === "y") {
     const valueAxis = axisList[0];
     const valueFormat = valueAxis?.format ?? "compact";
+    const beginAtZero = valueAxis?.beginAtZero ?? true;
 
     return {
       indexAxis: "y",
@@ -96,12 +105,16 @@ function buildOptions(
       plugins: { legend, tooltip },
       scales: {
         x: {
-          beginAtZero: true,
+          beginAtZero,
           grid: { color: "#edf0f3" },
           ticks: {
             font: { size: 9 },
             callback: (value: number | string) =>
-              valueFormat === "percent" ? `${value}%` : compactAxisTick(Number(value)),
+              valueFormat === "percent"
+                ? `${value}%`
+                : valueFormat === "number"
+                  ? formatNumber(Number(value))
+                  : compactAxisTick(Number(value)),
           },
         },
         y: {
@@ -118,13 +131,17 @@ function buildOptions(
 
   axisList.forEach((axis) => {
     scales[axis.id] = {
-      beginAtZero: true,
+      beginAtZero: axis.beginAtZero ?? true,
       position: axis.position,
       grid: axis.position === "right" ? { drawOnChartArea: false } : { color: "#edf0f3" },
       ticks: {
         font: { size: 9 },
         callback: (value: number | string) =>
-          axis.format === "percent" ? `${value}%` : compactAxisTick(Number(value)),
+          axis.format === "percent"
+            ? `${value}%`
+            : axis.format === "number"
+              ? formatNumber(Number(value))
+              : compactAxisTick(Number(value)),
       },
     };
   });

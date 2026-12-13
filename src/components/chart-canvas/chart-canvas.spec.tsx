@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ChartCanvas, buildDatasets } from "./chart-canvas";
+import { ChartCanvas, buildDatasets, buildOptions } from "./chart-canvas";
 
 function renderChart(): string {
   return renderToStaticMarkup(
@@ -73,5 +73,42 @@ describe("ChartCanvas", () => {
     );
 
     expect(html).toContain('aria-label="Inadimplência"');
+  });
+});
+
+describe("buildOptions beginAtZero", () => {
+  const series = [{ label: "Indicador", kind: "line" as const, data: [3.8] as const, color: "#2878bd" }];
+
+  it("defaults each value axis to begin at zero", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left" }],
+      "x",
+      true,
+      series,
+    ) as { scales: Record<string, { beginAtZero: boolean }> };
+
+    expect(options.scales.value.beginAtZero).toBe(true);
+  });
+
+  it("honors an explicit non-zero baseline", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left", beginAtZero: false }],
+      "x",
+      true,
+      series,
+    ) as { scales: Record<string, { beginAtZero: boolean }> };
+
+    expect(options.scales.value.beginAtZero).toBe(false);
+  });
+
+  it("honors the baseline for a horizontal value axis", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left", beginAtZero: false }],
+      "y",
+      false,
+      series,
+    ) as { scales: Record<string, { beginAtZero: boolean }> };
+
+    expect(options.scales.x.beginAtZero).toBe(false);
   });
 });
