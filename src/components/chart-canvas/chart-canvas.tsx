@@ -2,10 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-import { formatCurrencyDetailed, formatNumber, formatPercent } from "@/core/format";
+import {
+  formatCurrency,
+  formatCurrencyDetailed,
+  formatNumber,
+  formatPercent,
+} from "@/core/format";
 
 export type ChartSeriesKind = "bar" | "line";
-export type ChartAxisFormat = "compact" | "percent" | "number";
+export type ChartAxisFormat = "compact" | "percent" | "number" | "currency";
 export type ChartAxisId = "value" | "rate";
 
 export interface ChartSeries {
@@ -15,6 +20,8 @@ export interface ChartSeries {
   color: string;
   axis?: ChartAxisId;
   colors?: readonly string[];
+  background?: string;
+  fill?: boolean;
   maxBarThickness?: number;
   dash?: readonly number[];
 }
@@ -57,6 +64,14 @@ function compactAxisTick(value: number): string {
   return String(value);
 }
 
+function formatTickValue(value: number | string, format: ChartAxisFormat): string {
+  if (format === "percent") return `${value}%`;
+  if (format === "number") return formatNumber(Number(value));
+  if (format === "currency") return formatCurrency(Number(value));
+
+  return compactAxisTick(Number(value));
+}
+
 export function buildOptions(
   axes: readonly ChartAxis[],
   indexAxis: "x" | "y",
@@ -86,7 +101,9 @@ export function buildOptions(
             ? formatPercent(value / 100)
             : axisFormat === "number"
               ? formatNumber(value)
-              : formatCurrencyDetailed(value);
+              : axisFormat === "currency"
+                ? formatCurrency(value)
+                : formatCurrencyDetailed(value);
 
         return `${item?.label ?? ""}: ${formatted}`;
       },
@@ -109,12 +126,7 @@ export function buildOptions(
           grid: { color: "#edf0f3" },
           ticks: {
             font: { size: 9 },
-            callback: (value: number | string) =>
-              valueFormat === "percent"
-                ? `${value}%`
-                : valueFormat === "number"
-                  ? formatNumber(Number(value))
-                  : compactAxisTick(Number(value)),
+            callback: (value: number | string) => formatTickValue(value, valueFormat),
           },
         },
         y: {
@@ -136,12 +148,7 @@ export function buildOptions(
       grid: axis.position === "right" ? { drawOnChartArea: false } : { color: "#edf0f3" },
       ticks: {
         font: { size: 9 },
-        callback: (value: number | string) =>
-          axis.format === "percent"
-            ? `${value}%`
-            : axis.format === "number"
-              ? formatNumber(Number(value))
-              : compactAxisTick(Number(value)),
+        callback: (value: number | string) => formatTickValue(value, axis.format),
       },
     };
   });
@@ -163,7 +170,7 @@ export function buildDatasets(
       type: item.kind,
       label: item.label,
       data: [...item.data],
-      backgroundColor: item.colors ? [...item.colors] : item.color,
+      backgroundColor: item.background ?? (item.colors ? [...item.colors] : item.color),
       borderColor: item.color,
       borderRadius: item.kind === "bar" ? 5 : 0,
       borderWidth: item.kind === "line" ? 2 : undefined,
@@ -171,7 +178,7 @@ export function buildDatasets(
       pointBackgroundColor: item.color,
       pointRadius: item.kind === "line" ? 3 : undefined,
       tension: item.kind === "line" ? 0.3 : undefined,
-      fill: false,
+      fill: item.fill ?? false,
       maxBarThickness: item.maxBarThickness,
     };
 

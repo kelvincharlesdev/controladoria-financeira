@@ -1,6 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { formatCurrency } from "@/core/format";
+
 import { ChartCanvas, buildDatasets, buildOptions } from "./chart-canvas";
 
 function renderChart(): string {
@@ -38,6 +40,28 @@ describe("buildDatasets", () => {
     expect(datasets[1].borderDash).toBeUndefined();
     expect(datasets[2].borderDash).toBeUndefined();
   });
+
+  it("applies the optional line fill and background overrides", () => {
+    const datasets = buildDatasets(
+      [
+        {
+          label: "Comprometimento",
+          kind: "line",
+          data: [1, 2],
+          color: "#ff1744",
+          background: "rgba(255,23,68,.10)",
+          fill: true,
+        },
+        { label: "Padrão", kind: "line", data: [1, 2], color: "#0f8f9d" },
+      ],
+      "x",
+    );
+
+    expect(datasets[0].backgroundColor).toBe("rgba(255,23,68,.10)");
+    expect(datasets[0].fill).toBe(true);
+    expect(datasets[1].backgroundColor).toBe("#0f8f9d");
+    expect(datasets[1].fill).toBe(false);
+  });
 });
 
 describe("ChartCanvas", () => {
@@ -73,6 +97,39 @@ describe("ChartCanvas", () => {
     );
 
     expect(html).toContain('aria-label="Inadimplência"');
+  });
+});
+
+describe("buildOptions currency format", () => {
+  const series = [
+    {
+      label: "Parcelas",
+      kind: "line" as const,
+      data: [1234.5] as const,
+      color: "#ff1744",
+      axis: "value" as const,
+    },
+  ];
+
+  it("formats currency ticks and tooltips with zero decimals", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "currency", position: "left" }],
+      "x",
+      false,
+      series,
+    ) as {
+      scales: Record<string, { ticks: { callback: (value: number | string) => string } }>;
+      plugins: { tooltip: { callbacks: { label: (context: unknown) => string } } };
+    };
+
+    expect(options.scales.value.ticks.callback(1234.5)).toBe(formatCurrency(1234.5));
+    expect(
+      options.plugins.tooltip.callbacks.label({
+        datasetIndex: 0,
+        raw: 1234.5,
+        parsed: { x: 0, y: 1234.5 },
+      }),
+    ).toBe(`Parcelas: ${formatCurrency(1234.5)}`);
   });
 });
 
