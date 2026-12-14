@@ -38,12 +38,16 @@ describe("AppShell", () => {
     expect(activeMatches).toHaveLength(1);
   });
 
-  it("renders a pt-BR placeholder without fabricated values", () => {
+  it("renders Gestão do endividamento for the endividamento tab", () => {
     const html = renderShell("endividamento");
 
-    expect(html).toContain("Análise em migração");
-    expect(html).toContain("Projeção da dívida, pressão e cobertura.");
-    expect(html).not.toContain("R$");
+    expect(html).toContain("Gestão do endividamento");
+    expect(html).toContain("É saudável pagar esse valor?");
+    expect(html).toContain("Qual é a nossa meta?");
+    expect(html).toContain("Podemos pegar mais empréstimos?");
+    expect(html).toContain("Evolução mensal · conforme a base");
+    expect(html).toContain("Projeção de parcelas contratadas");
+    expect(html).not.toContain("Análise em migração");
   });
 
   it("renders Indicadores financeiros for the indicadores tab", () => {
