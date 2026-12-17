@@ -25,6 +25,26 @@ const nextRules = {
   ...(nextPlugin.configs?.["core-web-vitals"]?.rules ?? {}),
 };
 
+const coreEngineMessage = "The core layer must stay free of React, Next.js, and Node APIs.";
+const chartEnginePattern = {
+  group: ["chart.js", "chart.js/*"],
+  message: "Load Chart.js only through src/components/chart-canvas.",
+};
+const sheetEnginePattern = {
+  group: ["xlsx", "xlsx/*"],
+  message: "Use SheetJS only inside src/core/import.",
+};
+const coreRestrictedImports = [
+  "react",
+  "react/*",
+  "react-dom",
+  "react-dom/*",
+  "next",
+  "next/*",
+  "node:*",
+  ...nodeBuiltins,
+];
+
 export default tseslint.config(
   {
     ignores: [
@@ -60,6 +80,31 @@ export default tseslint.config(
       "react-hooks/exhaustive-deps": "warn",
       "@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    files: [
+      "src/app/**/*.{ts,tsx}",
+      "src/containers/**/*.{ts,tsx}",
+      "src/blocks/**/*.{ts,tsx}",
+      "src/components/**/*.{ts,tsx}",
+      "src/hooks/**/*.{ts,tsx}",
+      "src/state/**/*.{ts,tsx}",
+      "src/types/**/*.{ts,tsx}",
+    ],
+    ignores: ["**/*.spec.ts", "**/*.spec.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [chartEnginePattern, sheetEnginePattern] },
+      ],
+    },
+  },
+  {
+    files: ["src/components/chart-canvas/**/*.{ts,tsx}"],
+    ignores: ["**/*.spec.ts", "**/*.spec.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [sheetEnginePattern] }],
     },
   },
   {
@@ -186,24 +231,14 @@ export default tseslint.config(
         "error",
         {
           patterns: [
-            {
-              group: [
-                "react",
-                "react/*",
-                "react-dom",
-                "react-dom/*",
-                "next",
-                "next/*",
-                "node:*",
-                ...nodeBuiltins,
-              ],
-              message: "The core layer must stay free of React, Next.js, and Node APIs.",
-            },
+            { group: coreRestrictedImports, message: coreEngineMessage },
+            chartEnginePattern,
+            sheetEnginePattern,
           ],
           paths: [
             {
               name: "domain",
-              message: "The core layer must stay free of React, Next.js, and Node APIs.",
+              message: coreEngineMessage,
             },
           ],
         },
@@ -230,6 +265,21 @@ export default tseslint.config(
         {
           selector: "JSXFragment",
           message: "The core layer must stay .ts and must not contain JSX.",
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/core/import/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            { group: coreRestrictedImports, message: coreEngineMessage },
+            chartEnginePattern,
+          ],
+          paths: [{ name: "domain", message: coreEngineMessage }],
         },
       ],
     },
