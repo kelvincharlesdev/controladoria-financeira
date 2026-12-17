@@ -8,8 +8,10 @@ export interface AppDataContextValue {
   data: AppData;
   activeMonths: MonthName[];
   hydrated: boolean;
+  persistenceWarning: boolean;
   replaceData: (data: AppData) => void;
   resetToSeed: () => void;
+  dismissPersistenceWarning: () => void;
 }
 
 export const AppDataContext = createContext<AppDataContextValue | null>(null);

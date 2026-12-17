@@ -16,8 +16,10 @@ function renderWithoutProjection(): string {
         data,
         activeMonths: [],
         hydrated: true,
+        persistenceWarning: false,
         replaceData: () => {},
         resetToSeed: () => {},
+        dismissPersistenceWarning: () => {},
       }}
     >
       <DebtPage />

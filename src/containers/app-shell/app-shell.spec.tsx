@@ -38,6 +38,23 @@ describe("AppShell", () => {
     expect(activeMatches).toHaveLength(1);
   });
 
+  it("renders a skip link targeting a focusable main landmark", () => {
+    const html = renderShell();
+
+    expect(html).toContain("Pular para o conteúdo");
+    expect(html).toContain('href="#main-content"');
+    expect(html).toContain('id="main-content"');
+    expect(html).toContain('tabindex="-1"');
+  });
+
+  it("announces the active screen in a polite live region", () => {
+    const html = renderShell("home");
+
+    expect(html).toMatch(
+      /<p[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*class="sr-only"[^>]*>Início<\/p>/,
+    );
+  });
+
   it("renders Gestão do endividamento for the endividamento tab", () => {
     const html = renderShell("endividamento");
 

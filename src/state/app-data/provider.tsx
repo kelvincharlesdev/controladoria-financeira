@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "@/core/persistence";
 import type { AppData } from "@/types";
 
 import { AppDataContext, type AppDataContextValue } from "./context";
+import { persistenceWarningTransition } from "./persistence-warning-state";
 import {
   appDataReducer,
   createInitialState,
@@ -17,6 +18,8 @@ import { getBrowserStorage, readStorage } from "./storage";
 
 export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [state, dispatch] = useReducer(appDataReducer, undefined, () => createInitialState());
+  const [persistenceWarning, setPersistenceWarning] = useState(false);
+  const warnedRef = useRef(false);
 
   useEffect(() => {
     const storage = getBrowserStorage();
@@ -31,7 +34,11 @@ export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>)
   useEffect(() => {
     if (!state.hydrated) return;
 
-    persistAppData(state, getBrowserStorage(), new Date().toISOString());
+    const persisted = persistAppData(state, getBrowserStorage(), new Date().toISOString());
+    const transition = persistenceWarningTransition(persisted, warnedRef.current);
+    warnedRef.current = transition.warned;
+
+    if (transition.show) setPersistenceWarning(true);
   }, [state]);
 
   const replaceData = useCallback((data: AppData) => {
@@ -42,15 +49,27 @@ export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>)
     dispatch({ type: "resetToSeed" });
   }, []);
 
+  const dismissPersistenceWarning = useCallback(() => {
+    setPersistenceWarning(false);
+  }, []);
+
   const value = useMemo<AppDataContextValue>(
     () => ({
       data: state.data,
       activeMonths: state.activeMonths,
       hydrated: state.hydrated,
+      persistenceWarning,
       replaceData,
       resetToSeed,
+      dismissPersistenceWarning,
     }),
-    [state, replaceData, resetToSeed],
+    [
+      state,
+      persistenceWarning,
+      replaceData,
+      resetToSeed,
+      dismissPersistenceWarning,
+    ],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

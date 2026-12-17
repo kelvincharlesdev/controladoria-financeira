@@ -38,3 +38,12 @@ export function useAppActions() {
     resetToSeed: context.resetToSeed,
   };
 }
+
+export function usePersistenceWarning() {
+  const context = useAppDataContext();
+
+  return {
+    warning: context.persistenceWarning,
+    dismiss: context.dismissPersistenceWarning,
+  };
+}
