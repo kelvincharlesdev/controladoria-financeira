@@ -5,27 +5,43 @@ import type { ChangeEvent } from "react";
 
 import { ImportDialog } from "@/components/import-dialog";
 import { Toast } from "@/components/toast";
-import { useAppActions } from "@/hooks";
+import { useAppActions, useDialogFocus } from "@/hooks";
 import type { WorkbookInput } from "@/types";
 
-import { hasSpreadsheetExtension } from "./files";
+import { MAX_IMPORT_FILE_BYTES, MAX_IMPORT_FILES, fileSelectionIssue } from "./files";
 import {
   EMPTY_SELECTION_MESSAGE,
+  FILE_TOO_LARGE_MESSAGE,
   IMPORT_DIALOG_DESCRIPTION,
   IMPORT_DIALOG_TITLE,
   INVALID_EXTENSION_MESSAGE,
   READ_ERROR_MESSAGE,
+  TOO_MANY_FILES_MESSAGE,
   UNEXPECTED_ERROR_MESSAGE,
   buildSuccessMessage,
 } from "./messages";
 
 async function readWorkbooks(files: readonly File[]): Promise<WorkbookInput[]> {
+  if (
+    files.length > MAX_IMPORT_FILES ||
+    files.some((file) => file.size > MAX_IMPORT_FILE_BYTES)
+  ) {
+    throw new Error("Selection exceeds import limits.");
+  }
+
   return Promise.all(
     files.map(async (file) => ({
       name: file.name,
       data: new Uint8Array(await file.arrayBuffer()),
     })),
   );
+}
+
+function selectionMessage(issue: ReturnType<typeof fileSelectionIssue>): string | null {
+  if (issue === "invalid-extension") return INVALID_EXTENSION_MESSAGE;
+  if (issue === "too-many") return TOO_MANY_FILES_MESSAGE;
+  if (issue === "too-large") return FILE_TOO_LARGE_MESSAGE;
+  return null;
 }
 
 export function ImportPanel() {
@@ -36,24 +52,21 @@ export function ImportPanel() {
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const closeDialog = useCallback(() => {
     setOpen(false);
     setNotice(null);
-    triggerRef.current?.focus();
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !busy) closeDialog();
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, busy, closeDialog]);
+  useDialogFocus({
+    open,
+    onClose: closeDialog,
+    dialogRef,
+    returnFocusRef: triggerRef,
+    closeOnEscape: !busy,
+  });
 
   useEffect(() => {
     if (!toast) return;
@@ -71,12 +84,13 @@ export function ImportPanel() {
 
   function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
     const selected = event.target.files ? Array.from(event.target.files) : [];
+    const message = selectionMessage(fileSelectionIssue(selected));
 
-    if (selected.some((file) => !hasSpreadsheetExtension(file.name))) {
+    if (message) {
       event.target.value = "";
       setFiles([]);
       setErrors([]);
-      setNotice(INVALID_EXTENSION_MESSAGE);
+      setNotice(message);
       return;
     }
 
@@ -147,6 +161,7 @@ export function ImportPanel() {
         busy={busy}
         errors={errors}
         notice={notice}
+        dialogRef={dialogRef}
         onFileChange={handleFileChange}
         onCancel={closeDialog}
         onProcess={handleProcess}
