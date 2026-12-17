@@ -21,3 +21,36 @@ body {
     "Segoe UI",
     sans-serif;
 }
+
+@layer base {
+  .grid > * {
+    min-width: 0;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [tabindex] {
+    outline-color: #0f172a;
+  }
+
+  [data-surface="dark"] :is(a, button, input, select, textarea, [tabindex]) {
+    outline-color: #f8fafc;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #0f172a;
+    outline-offset: 2px;
+  }
+
+  [data-surface="dark"] :focus-visible {
+    outline-color: #f8fafc;
+  }
+}

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, RefObject } from "react";
 
 const NO_FILES_SELECTED = "Nenhum arquivo selecionado.";
 
@@ -13,6 +12,7 @@ export interface ImportDialogProps {
   busy: boolean;
   errors: readonly string[];
   notice: string | null;
+  dialogRef?: RefObject<HTMLDivElement | null>;
   onFileChange: (event: ChangeEvent<HTMLInputElement>) => void;
   onCancel: () => void;
   onProcess: () => void;
@@ -26,21 +26,17 @@ export function ImportDialog({
   busy,
   errors,
   notice,
+  dialogRef,
   onFileChange,
   onCancel,
   onProcess,
 }: ImportDialogProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
-
   if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="import-dialog-title"
@@ -63,7 +59,6 @@ export function ImportDialog({
             Selecionar planilhas
           </label>
           <input
-            ref={inputRef}
             id="import-file-input"
             type="file"
             accept=".xlsx,.xls"
@@ -83,24 +78,27 @@ export function ImportDialog({
           )}
         </div>
 
-        {notice ? (
-          <p role="status" className="mt-3 text-sm font-semibold text-amber-700">
-            {notice}
-          </p>
-        ) : null}
+        <div aria-live="polite" aria-atomic="true" className="mt-3">
+          {notice ? (
+            <p className="text-sm font-semibold text-amber-700">{notice}</p>
+          ) : null}
 
-        {errors.length ? (
-          <div aria-live="polite" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
-            <p className="text-sm font-semibold text-red-800">
-              Não foi possível importar a planilha:
-            </p>
-            <ul aria-label="Erros de importação" className="mt-1 list-disc space-y-1 pl-5 text-sm text-red-700">
-              {errors.map((message, index) => (
-                <li key={`${message}-${index}`}>{message}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+          {errors.length ? (
+            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3">
+              <p className="text-sm font-semibold text-red-800">
+                Não foi possível importar a planilha:
+              </p>
+              <ul
+                aria-label="Erros de importação"
+                className="mt-1 list-disc space-y-1 pl-5 text-sm text-red-700"
+              >
+                {errors.map((message, index) => (
+                  <li key={`${message}-${index}`}>{message}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </div>
 
         <div className="mt-6 flex justify-end gap-2">
           <button

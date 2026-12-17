@@ -60,6 +60,7 @@ export function IndicatorHistory({
       </div>
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-sm">
+          <caption className="sr-only">Histórico dos indicadores por período</caption>
           <thead>
             <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
               <th scope="col" className="px-3 py-2 text-left font-semibold">

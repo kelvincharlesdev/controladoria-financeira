@@ -41,10 +41,21 @@ describe("ImportDialog", () => {
     expect(html).toContain("Processar arquivos");
   });
 
-  it("renders errors politely", () => {
-    const html = renderDialog({ errors: ["Falha A", "Falha B"] });
+  it("keeps a polite live region mounted with no feedback", () => {
+    const html = renderDialog();
 
     expect(html).toContain('aria-live="polite"');
+    expect(html).toContain('aria-atomic="true"');
+  });
+
+  it("renders notices and errors inside the mounted live region", () => {
+    const html = renderDialog({
+      notice: "Selecione ao menos uma planilha.",
+      errors: ["Falha A", "Falha B"],
+    });
+
+    expect(html).toContain('aria-live="polite"');
+    expect(html).toContain("Selecione ao menos uma planilha.");
     expect(html).toContain("Falha A");
     expect(html).toContain("Falha B");
   });

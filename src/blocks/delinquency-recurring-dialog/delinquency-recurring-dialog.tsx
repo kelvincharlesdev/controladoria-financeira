@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import type { RefObject } from "react";
+import { useRef } from "react";
 
 import { formatCurrency, formatPercent } from "@/core/format";
+import { useDialogFocus } from "@/hooks";
 
 export type DelinquencyRecurringLevel = "good" | "warning" | "critical";
 
@@ -146,49 +146,6 @@ function RecurringDetail({ row }: { row: DelinquencyRecurringRowView }) {
   );
 }
 
-function useDialogFocus(
-  open: boolean,
-  onClose: () => void,
-  dialogRef: RefObject<HTMLDivElement | null>,
-  closeRef: RefObject<HTMLButtonElement | null>,
-) {
-  useEffect(() => {
-    if (!open) return;
-
-    const dialog = dialogRef.current;
-    closeRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== "Tab" || !dialog) return;
-
-      const focusable = dialog.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable.length) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, onClose, dialogRef, closeRef]);
-}
-
 export function DelinquencyRecurringDialog({
   open,
   firstMonth,
@@ -202,7 +159,7 @@ export function DelinquencyRecurringDialog({
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  useDialogFocus(open, onClose, dialogRef, closeRef);
+  useDialogFocus({ open, onClose, dialogRef, initialFocusRef: closeRef });
 
   if (!open) return null;
 

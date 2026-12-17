@@ -6,7 +6,7 @@ export interface TopBarProps {
 
 export function TopBar({ actions }: TopBarProps) {
   return (
-    <header className="border-b border-slate-800 bg-slate-950 text-white">
+    <header data-surface="dark" className="border-b border-slate-800 bg-slate-950 text-white">
       <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <div
           aria-hidden="true"
