@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { formatCurrency } from "@/core/format";
 
-import { ChartCanvas, buildDatasets, buildOptions } from "./chart-canvas";
+import { ChartCanvas, ChartFailureMessage, buildDatasets, buildOptions } from "./chart-canvas";
+import { CHART_COMPONENT_NAMES, prefersReducedMotion } from "./chart-runtime";
 
 function renderChart(): string {
   return renderToStaticMarkup(
@@ -167,5 +168,72 @@ describe("buildOptions beginAtZero", () => {
     ) as { scales: Record<string, { beginAtZero: boolean }> };
 
     expect(options.scales.x.beginAtZero).toBe(false);
+  });
+});
+
+describe("buildOptions animation", () => {
+  const series = [{ label: "Indicador", kind: "line" as const, data: [1] as const, color: "#2878bd" }];
+
+  it("keeps the default animated behavior", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left" }],
+      "x",
+      false,
+      series,
+    );
+
+    expect("animation" in options).toBe(false);
+  });
+
+  it("disables animation when requested", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left" }],
+      "x",
+      false,
+      series,
+      false,
+    );
+
+    expect(options.animation).toBe(false);
+  });
+
+  it("disables animation on a horizontal axis", () => {
+    const options = buildOptions(
+      [{ id: "value", format: "compact", position: "left" }],
+      "y",
+      false,
+      series,
+      false,
+    );
+
+    expect(options.animation).toBe(false);
+  });
+});
+
+describe("chart runtime", () => {
+  it("registers only the required chart.js components", () => {
+    expect([...CHART_COMPONENT_NAMES]).toEqual([
+      "BarController",
+      "LineController",
+      "CategoryScale",
+      "LinearScale",
+      "BarElement",
+      "LineElement",
+      "PointElement",
+      "Tooltip",
+      "Legend",
+      "Filler",
+    ]);
+  });
+
+  it("treats reduced motion as disabled without a browser", () => {
+    expect(prefersReducedMotion()).toBe(false);
+  });
+
+  it("renders a pt-BR chart failure message", () => {
+    const html = renderToStaticMarkup(<ChartFailureMessage />);
+
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Não foi possível carregar o gráfico.");
   });
 });

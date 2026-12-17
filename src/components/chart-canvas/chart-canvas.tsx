@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   formatCurrency,
@@ -8,6 +8,12 @@ import {
   formatNumber,
   formatPercent,
 } from "@/core/format";
+
+import {
+  loadChartRuntime,
+  prefersReducedMotion,
+  type ChartLike,
+} from "./chart-runtime";
 
 export type ChartSeriesKind = "bar" | "line";
 export type ChartAxisFormat = "compact" | "percent" | "number" | "currency";
@@ -43,12 +49,6 @@ export interface ChartCanvasProps {
   showLegend?: boolean;
 }
 
-interface ChartLike {
-  destroy: () => void;
-}
-
-type ChartConstructor = new (canvas: HTMLCanvasElement, config: unknown) => ChartLike;
-
 interface TooltipItemContext {
   datasetIndex: number;
   raw: unknown;
@@ -77,6 +77,7 @@ export function buildOptions(
   indexAxis: "x" | "y",
   showLegend: boolean,
   series: readonly ChartSeries[],
+  animate = true,
 ): Record<string, unknown> {
   const axisList = axes.length ? axes : DEFAULT_AXES;
   const legend = {
@@ -115,7 +116,7 @@ export function buildOptions(
     const valueFormat = valueAxis?.format ?? "compact";
     const beginAtZero = valueAxis?.beginAtZero ?? true;
 
-    return {
+    const options: Record<string, unknown> = {
       indexAxis: "y",
       responsive: true,
       maintainAspectRatio: false,
@@ -135,6 +136,10 @@ export function buildOptions(
         },
       },
     };
+
+    if (!animate) options.animation = false;
+
+    return options;
   }
 
   const scales: Record<string, unknown> = {
@@ -153,12 +158,16 @@ export function buildOptions(
     };
   });
 
-  return {
+  const options: Record<string, unknown> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend, tooltip },
     scales,
   };
+
+  if (!animate) options.animation = false;
+
+  return options;
 }
 
 export function buildDatasets(
@@ -188,6 +197,25 @@ export function buildDatasets(
   });
 }
 
+interface ParsedChartConfig {
+  labels: string[];
+  series: ChartSeries[];
+  axes: ChartAxis[];
+  indexAxis: "x" | "y";
+  showLegend: boolean;
+}
+
+export function ChartFailureMessage() {
+  return (
+    <div
+      role="status"
+      className="grid h-[280px] w-full place-items-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 text-center text-sm text-slate-600"
+    >
+      Não foi possível carregar o gráfico. Recarregue a página para tentar novamente.
+    </div>
+  );
+}
+
 export function ChartCanvas({
   ariaLabel,
   labels,
@@ -198,49 +226,53 @@ export function ChartCanvas({
   showLegend = indexAxis !== "y",
 }: ChartCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [failed, setFailed] = useState(false);
   const configKey = JSON.stringify({ labels, series, axes, indexAxis, showLegend });
+  const config = useMemo(() => JSON.parse(configKey) as ParsedChartConfig, [configKey]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const parsed = JSON.parse(configKey) as {
-      labels: string[];
-      series: ChartSeries[];
-      axes: ChartAxis[];
-      indexAxis: "x" | "y";
-      showLegend: boolean;
-    };
     let cancelled = false;
     let chart: ChartLike | null = null;
+    setFailed(false);
 
-    void import("chart.js/auto")
-      .then((module) => {
-        const Chart = (module as unknown as { default: ChartConstructor }).default;
+    loadChartRuntime()
+      .then((Chart) => {
         if (cancelled || !canvasRef.current) return;
 
         chart = new Chart(canvasRef.current, {
           type: "bar",
           data: {
-            labels: parsed.labels,
-            datasets: buildDatasets(parsed.series, parsed.indexAxis),
+            labels: config.labels,
+            datasets: buildDatasets(config.series, config.indexAxis),
           },
-          options: buildOptions(parsed.axes, parsed.indexAxis, parsed.showLegend, parsed.series),
+          options: buildOptions(
+            config.axes,
+            config.indexAxis,
+            config.showLegend,
+            config.series,
+            !prefersReducedMotion(),
+          ),
         });
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
 
     return () => {
       cancelled = true;
       chart?.destroy();
     };
-  }, [configKey]);
+  }, [config]);
 
   return (
     <figure className="m-0">
-      <div className="relative h-[280px] w-full">
+      <div className={failed ? "hidden" : "relative h-[280px] w-full"}>
         <canvas ref={canvasRef} role="img" aria-label={ariaLabel} />
       </div>
+      {failed ? <ChartFailureMessage /> : null}
       <figcaption className="sr-only">{summary ?? ariaLabel}</figcaption>
     </figure>
   );
