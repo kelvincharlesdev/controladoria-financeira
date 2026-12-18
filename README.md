@@ -28,19 +28,19 @@ Open http://localhost:3000.
 
 ## Scripts
 
-| Command              | Purpose                                            |
-| -------------------- | -------------------------------------------------- |
-| `pnpm dev`           | Development server                                 |
-| `pnpm build`         | Static export into `out/`                          |
-| `pnpm typecheck`     | Next type generation plus strict TypeScript        |
-| `pnpm lint`          | ESLint, including layer boundaries and a11y rules  |
-| `pnpm test`          | Vitest unit and parity suites                      |
-| `pnpm test:watch`    | Vitest in watch mode                               |
-| `pnpm test:coverage` | Vitest with coverage                               |
-| `pnpm format`        | Prettier write                                     |
-| `pnpm format:check`  | Prettier check                                     |
-| `pnpm verify`        | typecheck + lint + test + build                    |
-| `pnpm derive:6h`     | Derive the legacy 6+H debt fixtures (local only)   |
+| Command              | Purpose                                           |
+| -------------------- | ------------------------------------------------- |
+| `pnpm dev`           | Development server                                |
+| `pnpm build`         | Static export into `out/`                         |
+| `pnpm typecheck`     | Next type generation plus strict TypeScript       |
+| `pnpm lint`          | ESLint, including layer boundaries and a11y rules |
+| `pnpm test`          | Vitest unit and parity suites                     |
+| `pnpm test:watch`    | Vitest in watch mode                              |
+| `pnpm test:coverage` | Vitest with coverage                              |
+| `pnpm format`        | Prettier write                                    |
+| `pnpm format:check`  | Prettier check                                    |
+| `pnpm verify`        | typecheck + lint + test + build                   |
+| `pnpm derive:6h`     | Derive the legacy 6+H debt fixtures (local only)  |
 
 The build output in `out/` is a static site. Do not open it with `file://`; serve it
 with any static file server, for example `pnpm dlx serve out`.
@@ -52,8 +52,8 @@ with any static file server, for example `pnpm dlx serve out`.
 - `src/blocks/` — compose page sections.
 - `src/components/` — reusable presentational units.
 - `src/types/` — leaf Zod contracts and inferred types.
-- `src/core/` — pure domain, import, persistence, seed, and formatting. No React,
-  Next, or browser APIs.
+- `src/core/` — pure domain, import, persistence, empty initial data, and formatting.
+  No React, Next, or browser APIs.
 - `src/state/` — the provider and reducer. `AppDataProvider` is the only writer.
 - `src/hooks/` — read/select helpers and client-only UI hooks.
 - `tests/` — fixtures, golden captures, and helpers.
@@ -66,7 +66,9 @@ presentational.
 
 - The active payload is stored under `controladoria-financeira-2026-v12`. The legacy
   v11 payload is migrated on restore.
-- When no valid saved payload exists, the synthetic `DEMO_DATA` seed is used.
+- A fresh browser with no valid saved payload opens in an explicit pt-BR empty state
+  with an import action; no synthetic demo rows or totals are shown or bundled.
+- Synthetic data used by tests lives only in `tests/fixtures/synthetic-data.ts`.
 - Real workbooks, private fixtures, private golden captures, and the legacy HTML are
   gitignored. Never commit them or copy them into `public/`, `out/`, screenshots, or
   documentation.
@@ -84,8 +86,11 @@ the legacy 6-institution layout and the current 5+G layout work.
 
 ## Hardening
 
-- A page-level error boundary keeps the header, navigation, and base summary usable
-  when a screen fails, with a pt-BR retry.
+- A fresh browser shows a pt-BR onboarding empty state with a primary
+  "Importar planilhas" trigger; importing replaces it with the active screen and
+  restores it on reload. The empty placeholder is never persisted.
+- A page-level error boundary keeps the header, navigation, and populated base
+  summary usable when a screen fails, with a pt-BR retry.
 - Charts load through one shared, selectively registered Chart.js runtime, show a
   pt-BR message if the runtime fails, and disable animation under reduced motion.
 - The import and recurring-creditor dialogs contain keyboard focus, close on Escape,

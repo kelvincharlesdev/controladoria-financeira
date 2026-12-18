@@ -38,8 +38,8 @@ Workflow: OpenSpec changes in `openspec/changes/`; each change ends with
   compose sections; `src/components/` are reusable presentational units.
 - `src/types/` is the leaf contract layer: Zod schemas and `type = z.infer`
   types. It must not import app, UI, or core code.
-- `src/core/` is pure TypeScript: domain rules, import, persistence, seed,
-  format. It must not import React, Next, or browser APIs. `src/core/format` is
+- `src/core/` is pure TypeScript: domain rules, import, persistence, empty
+  initial data, format. It must not import React, Next, or browser APIs. `src/core/format` is
   the only core slice UI may import directly.
 - `src/state/` owns the provider and reducer; `src/hooks/` exposes read/select
   helpers. One writer (`AppDataProvider`) persists data; components never write
@@ -61,15 +61,21 @@ Workflow: OpenSpec changes in `openspec/changes/`; each change ends with
   `controladoria-financeira-2026-v12`. Migrate v11
   (`controladoria-financeira-2026-v11`) by mapping `cheques`→`delinquency` and
   `faturamento`→`revenue`.
-- "Newer wins" compares `sourceImportedAt ?? savedAt` with
-  `DEMO_DATA.dataQuality.importedAt`; `>=` keeps the saved payload.
+- Initial state and restore fallback are `EMPTY_APP_DATA` from
+  `src/core/empty-data` (no synthetic demo data at runtime). The empty
+  placeholder is never persisted.
+- "Newer wins" compares `sourceImportedAt ?? savedAt` only across non-empty
+  v12/v11 candidates; ties prefer v12. Empty saved candidates are ignored.
 - Validate restored data with Zod. Invalid or unreadable payloads fall back to
-  the seed; never trust a shape just because it is in `localStorage`.
+  the empty initial data; never trust a shape just because it is in
+  `localStorage`.
 - `ACTIVE_MONTHS` is recalculated after import: a month is analyzable only when
   it has actual expense or revenue movements. Budget, targets, indicators, and
   delinquency data do not unlock a month.
-- Keep `DEMO_DATA` as the fallback seed. "Baixar HTML revisado" is out of scope
-  for the new app and must not be reintroduced.
+- Never reintroduce a runtime synthetic seed; `tests/fixtures/synthetic-data.ts`
+  is test-only. The empty shell shows a pt-BR onboarding state with an import
+  action and hides the base summary. "Baixar HTML revisado" is out of scope for
+  the new app and must not be reintroduced.
 
 ## Spreadsheet import contract
 
@@ -135,7 +141,8 @@ stripping; `normalizeText` itself preserves punctuation for display:
 - Do not add Playwright, Cypress, or axe. Verification is Vitest plus the manual
   page checklist.
 - Real workbooks (`planilhas/`), private fixtures, and private golden captures
-  must never be committed or copied into `public/` or `out/`.
+  must never be committed or copied into `public/` or `out/`. No synthetic demo
+  payload may be reachable from runtime source or the static bundle.
 
 ## Review gate
 

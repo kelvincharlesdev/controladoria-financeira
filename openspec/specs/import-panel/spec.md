@@ -19,6 +19,28 @@ The shell SHALL expose an "Importar planilhas" control in the header actions tha
 - **WHEN** the user reaches the header actions with the keyboard
 - **THEN** the import trigger SHALL be focusable and SHALL open the dialog when activated
 
+### Requirement: Onboarding import trigger
+The shell's empty-state panel SHALL expose a primary "Importar planilhas" button that opens the same import dialog and upload flow as the header trigger. Activating either trigger SHALL use the same file selection limits, all-or-nothing application, focus management, feedback, and single provider write path. Cancelar SHALL leave the empty state unchanged.
+
+#### Scenario: Onboarding trigger opens the import dialog
+- **WHEN** the user activates the primary "Importar planilhas" action in the empty state
+- **THEN** the import dialog SHALL open with its title, description, and file picker visible
+
+#### Scenario: Cancel keeps the empty state
+- **WHEN** the user opens the dialog from the empty state and activates "Cancelar"
+- **THEN** the dialog SHALL close without changing application data
+- **AND** the shell SHALL continue showing the empty onboarding state
+
+#### Scenario: Successful import leaves onboarding
+- **WHEN** the user processes valid workbooks from the onboarding trigger
+- **THEN** the dialog SHALL close, the imported data SHALL replace the empty placeholder, and the active screen SHALL render
+- **AND** the success message SHALL remain visible and announced in the shell's persistent status region
+- **AND** focus SHALL move to the main content landmark
+
+#### Scenario: Onboarding trigger is keyboard operable and restores focus
+- **WHEN** the user opens the import dialog from the onboarding trigger and closes it with Cancelar or Escape
+- **THEN** the trigger SHALL be focusable and SHALL receive focus back after the dialog closes
+
 ### Requirement: Import dialog and file selection
 
 The dialog SHALL be a labelled modal with an accessible name, accept multiple `.xlsx`/`.xls` files, list the selected file names, and offer pt-BR "Cancelar" and "Processar arquivos" actions. Cancelar SHALL close the dialog without changing application data.
@@ -65,11 +87,15 @@ On "Processar arquivos" the panel SHALL read the selected files into workbook in
 
 ### Requirement: Import feedback
 
-On success the dialog SHALL close and the panel SHALL announce a pt-BR message that includes the last active month and the warning count, while the existing base summary SHALL reflect the new source, import time, and warning count. On failure the dialog SHALL remain open, SHALL list every returned error in pt-BR, and SHALL keep the previous data. While processing, the panel SHALL indicate a busy state and SHALL prevent duplicate submissions.
+On success the dialog SHALL close and the panel SHALL announce a pt-BR message that includes the last active month and the warning count, while the existing base summary SHALL reflect the new source, import time, and warning count. The post-import success message SHALL be owned by a persistent shell layer so it remains mounted and announced when a successful onboarding import unmounts the empty-state panel. On failure the dialog SHALL remain open, SHALL list every returned error in pt-BR, and SHALL keep the previous data. While processing, the panel SHALL indicate a busy state and SHALL prevent duplicate submissions.
 
 #### Scenario: Success feedback reports warnings and last month
 - **WHEN** an import succeeds with warnings
 - **THEN** the user SHALL see a pt-BR success message naming the last active month and the warning count
+
+#### Scenario: Onboarding success feedback survives the panel swap
+- **WHEN** an import succeeds from the onboarding trigger
+- **THEN** the shell's persistent status region SHALL show the success message after the empty-state panel unmounts
 
 #### Scenario: Failure feedback lists errors
 - **WHEN** an import fails
@@ -85,11 +111,15 @@ On success the dialog SHALL close and the panel SHALL announce a pt-BR message t
 
 ### Requirement: Accessible dialog behavior
 
-The dialog SHALL move focus into the dialog when it opens, SHALL be dismissible with the Escape key, and SHALL return focus to the import trigger when it closes. The dialog SHALL use `role="dialog"` with `aria-modal="true"` and an accessible title, and feedback messages SHALL be exposed through a polite live region.
+The dialog SHALL move focus into the dialog when it opens, SHALL be dismissible with the Escape key, and SHALL return focus to the import trigger when it closes while the trigger remains mounted. When a successful onboarding import unmounts the trigger, closing the dialog SHALL move focus to the main content landmark instead. The dialog SHALL use `role="dialog"` with `aria-modal="true"` and an accessible title, and feedback messages SHALL be exposed through a polite live region.
 
 #### Scenario: Focus enters and returns
-- **WHEN** the dialog opens and later closes
+- **WHEN** the dialog opens and later closes by cancel or Escape
 - **THEN** focus SHALL move into the dialog on open and return to the import trigger on close
+
+#### Scenario: Onboarding success moves focus to main content
+- **WHEN** the dialog closes after a successful import from the onboarding trigger
+- **THEN** focus SHALL move to the main content landmark instead of falling to the document body
 
 #### Scenario: Escape cancels
 - **WHEN** the dialog is open and the user presses Escape
@@ -117,7 +147,7 @@ The panel SHALL process selected files in memory only, SHALL NOT send workbook d
 
 ### Requirement: Dialog focus containment and scroll lock
 
-While the import dialog is open, keyboard focus SHALL remain contained within the dialog: Tab from the last focusable control SHALL move to the first, and Shift+Tab from the first SHALL move to the last. Escape SHALL continue to close the dialog unless processing is in progress. The dialog SHALL lock background scrolling while open and restore the previous scroll behavior when it closes. Closing SHALL return focus to the "Importar planilhas" trigger.
+While the import dialog is open, keyboard focus SHALL remain contained within the dialog: Tab from the last focusable control SHALL move to the first, and Shift+Tab from the first SHALL move to the last. Escape SHALL continue to close the dialog unless processing is in progress. The dialog SHALL lock background scrolling while open and restore the previous scroll behavior when it closes. Closing SHALL return focus to the mounted "Importar planilhas" trigger; after a successful onboarding import unmounts that trigger, focus SHALL move to the main content landmark.
 
 #### Scenario: Tab cycles inside the dialog
 - **WHEN** the dialog is open and focus is on its last focusable control
@@ -135,12 +165,16 @@ While the import dialog is open, keyboard focus SHALL remain contained within th
 - **THEN** the previous page scrolling behavior is restored
 
 #### Scenario: Closing returns focus to the trigger
-- **WHEN** the dialog closes after cancel, success, or Escape
+- **WHEN** the dialog closes after cancel or Escape and the trigger remains mounted
 - **THEN** focus returns to the "Importar planilhas" trigger
+
+#### Scenario: Successful onboarding import focuses main content
+- **WHEN** the dialog closes after a successful onboarding import and the trigger is unmounted
+- **THEN** focus moves to the main content landmark
 
 ### Requirement: Persistent feedback live regions
 
-The import dialog SHALL keep a polite live region mounted for its whole open lifetime so notices and errors are announced reliably. The post-import toast SHALL render its live region even when no message is present and SHALL only insert the message content into that existing region. Feedback SHALL NOT be announced twice.
+The import dialog SHALL keep a polite live region mounted for its whole open lifetime so notices and errors are announced reliably. The post-import toast SHALL be owned by the shell's persistent layer and render its polite status region in both empty and populated states so a transition does not unmount it. The region SHALL only insert the message content into that existing region. Feedback SHALL NOT be announced twice.
 
 #### Scenario: Notice is announced from a mounted region
 - **WHEN** an empty selection or invalid extension notice appears
@@ -151,6 +185,6 @@ The import dialog SHALL keep a polite live region mounted for its whole open lif
 - **THEN** the messages are inserted into an already-mounted polite live region
 
 #### Scenario: Toast uses a mounted status region
-- **WHEN** a success message is shown and later dismissed
-- **THEN** the polite status region exists before the message is inserted
+- **WHEN** a success message is shown and later dismissed, including across the empty-to-populated transition
+- **THEN** the polite status region exists before the message is inserted and is not unmounted by the transition
 - **AND** clearing the message does not require removing the live region

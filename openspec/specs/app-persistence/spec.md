@@ -22,20 +22,25 @@ The system SHALL define an `AppData` Zod schema in `src/types/` composed from th
 - **WHEN** the `AppData` module is linted
 - **THEN** it SHALL NOT import app, container, block, component, state, hook, or core modules and SHALL NOT define the storage key, envelope, or seed
 
-### Requirement: Synthetic fallback seed
-The system SHALL provide a committed seed payload shaped as `AppData` with clearly synthetic values, all twelve month slots, and a `dataQuality.importedAt` timestamp. The real legacy `DEMO_DATA` SHALL NOT be copied into committed source.
+### Requirement: Empty initial AppData
+The system SHALL provide a schema-valid `EMPTY_APP_DATA` payload used when no valid saved non-empty data exists. It SHALL contain no revenue channels or movements, no delinquency records, no expense, budget, or indicator rows, and no debt projection. Its data quality SHALL contain empty `source` and `warnings` arrays with `importedAt`, `baseCutoffDate`, and `audit` set to `null`.
 
-#### Scenario: Seed parses as AppData
-- **WHEN** the seed payload is parsed by the `AppData` schema
-- **THEN** parsing SHALL succeed and it SHALL provide the initial data when no saved payload is usable
+#### Scenario: Empty placeholder parses as AppData
+- **WHEN** `EMPTY_APP_DATA` is parsed by the `AppData` schema
+- **THEN** parsing SHALL succeed
 
-#### Scenario: Seed is privacy-safe
-- **WHEN** the committed seed source is inspected
-- **THEN** it SHALL contain only synthetic amounts and names, and no real creditor, channel, or workbook data
+#### Scenario: Empty placeholder contains no fabricated financial records
+- **WHEN** `EMPTY_APP_DATA` is inspected
+- **THEN** it SHALL have no creditors, revenue channels, expense rows, budget rows, indicators, or debt projection
+- **AND** its data quality SHALL have empty sources and warnings with null import metadata
 
-#### Scenario: Seed importedAt anchors newer-wins
-- **WHEN** the seed is inspected
-- **THEN** `dataQuality.importedAt` SHALL be a valid ISO timestamp used as the embedded reference time
+#### Scenario: Empty placeholder is recognized
+- **WHEN** the empty-data helper inspects `EMPTY_APP_DATA`
+- **THEN** it SHALL report the data as empty
+
+#### Scenario: No synthetic runtime seed is bundled
+- **WHEN** runtime source and the static export are inspected
+- **THEN** no synthetic demo payload or legacy demo data SHALL be reachable from the app bundle
 
 ### Requirement: Versioned persistence envelope
 The system SHALL persist data under `controladoria-financeira-2026-v12` as `{ savedAt, sourceImportedAt, data }`, where `savedAt` comes from an injected clock and `sourceImportedAt` is `dataQuality.importedAt` or null. Encoding and decoding SHALL be pure functions that receive and return strings or plain objects.
@@ -50,22 +55,22 @@ The system SHALL persist data under `controladoria-financeira-2026-v12` as `{ sa
 
 #### Scenario: Storage failure is contained
 - **WHEN** reading or writing storage throws or is unavailable
-- **THEN** the system SHALL fall back to the current or seed data and SHALL NOT crash the app
+- **THEN** the system SHALL keep the current or empty data and SHALL NOT crash the app
 
 ### Requirement: Restore validation
-On restore the system SHALL parse the stored envelope and validate `data` with the `AppData` schema. An absent, unreadable, malformed, or invalid payload SHALL fall back to the seed and SHALL NOT be trusted just because it exists in storage.
+On restore the system SHALL parse the stored envelope and validate `data` with the `AppData` schema. An absent, unreadable, malformed, or invalid payload SHALL fall back to the empty initial data and SHALL NOT be trusted just because it exists in storage.
 
-#### Scenario: Invalid payload falls back to seed
+#### Scenario: Invalid payload falls back to empty data
 - **WHEN** the stored `data` fails `AppData` validation
-- **THEN** the app SHALL use the seed and SHALL ignore the invalid payload
+- **THEN** the app SHALL use the empty initial data and SHALL ignore the invalid payload
 
-#### Scenario: Malformed JSON falls back to seed
+#### Scenario: Malformed JSON falls back to empty data
 - **WHEN** the stored value is not valid JSON or lacks `data`
-- **THEN** the app SHALL use the seed without throwing
+- **THEN** the app SHALL use the empty initial data without throwing
 
 #### Scenario: Valid payload is restored
-- **WHEN** the stored envelope contains valid `AppData`
-- **THEN** the app SHALL restore that data instead of the seed
+- **WHEN** the stored envelope contains valid non-empty `AppData`
+- **THEN** the app SHALL restore that data instead of the empty placeholder
 
 ### Requirement: Legacy v11 migration
 The system SHALL migrate a legacy `controladoria-financeira-2026-v11` payload into the v12 shape by mapping `cheques` to `delinquency`, `faturamento` to `revenue`, positional creditor arrays to `{ name, deposited, returned }` objects, and preserving `expenseGroups`, `budgetGroups`, `indicators`, and `dataQuality`. The migrated result SHALL be validated before use.
@@ -78,24 +83,29 @@ The system SHALL migrate a legacy `controladoria-financeira-2026-v11` payload in
 - **WHEN** a v11 delinquency creditor is `[name, deposited, returned]`
 - **THEN** the migrated creditor SHALL be `{ name, deposited, returned }`
 
-#### Scenario: Migration failure falls back to seed
+#### Scenario: Migration failure falls back to empty data
 - **WHEN** a v11 payload cannot be migrated into valid `AppData`
-- **THEN** the app SHALL use the seed
+- **THEN** the app SHALL use the empty initial data
 
 ### Requirement: Newer-wins selection
-When both a saved payload and the seed are available, the system SHALL compare `sourceImportedAt ?? savedAt` against the seed's `dataQuality.importedAt` and SHALL keep the saved payload when the saved time is greater than or equal to the seed time. Unparseable timestamps SHALL be treated as zero.
+The system SHALL discard decoded v12 and migrated v11 candidates that are empty, compare the remaining candidates using `sourceImportedAt ?? savedAt` parsed as a timestamp, and keep the newest candidate. Ties SHALL prefer v12 over v11. Unparseable timestamps SHALL be treated as zero. When no valid non-empty candidate exists, the system SHALL use the empty initial data.
 
-#### Scenario: Saved payload is newer
-- **WHEN** the saved source time is later than the seed `importedAt`
-- **THEN** the saved payload SHALL be used
+#### Scenario: Newest saved payload wins
+- **WHEN** valid v12 and v11 payloads are both available and the v11 timestamp is newer
+- **THEN** the migrated v11 payload SHALL be used
 
-#### Scenario: Equal times keep saved payload
-- **WHEN** the saved source time equals the seed `importedAt`
-- **THEN** the saved payload SHALL be used
+#### Scenario: Equal times prefer v12
+- **WHEN** valid v12 and v11 payloads have equal timestamps
+- **THEN** the v12 payload SHALL be used
 
-#### Scenario: Older saved payload is ignored
-- **WHEN** the saved source time is earlier than the seed `importedAt`
-- **THEN** the seed SHALL be used
+#### Scenario: Empty candidates are ignored
+- **WHEN** the only stored candidates are empty payloads
+- **THEN** the app SHALL use the empty initial data
+- **AND** no empty candidate SHALL beat a valid non-empty payload
+
+#### Scenario: No stored payload yields empty initial data
+- **WHEN** neither v12 nor v11 contains a valid non-empty payload
+- **THEN** the app SHALL use the empty initial data
 
 ### Requirement: Active month derivation
 The system SHALL derive `activeMonths` from actual expense or revenue movement whenever data is loaded, migrated, reset, or replaced, and SHALL NOT persist it in the envelope. Budget, targets, indicators, and delinquency SHALL NOT unlock a month, and the list SHALL default to January when nothing is active.
@@ -113,7 +123,7 @@ The system SHALL derive `activeMonths` from actual expense or revenue movement w
 - **THEN** the active months SHALL be `["Janeiro"]`
 
 ### Requirement: Single writer with hydration gate
-The `AppDataProvider` SHALL be the only writer of persisted data, and presentational components SHALL NOT access `localStorage` directly. The provider SHALL restore before persisting so the seed never overwrites an existing saved payload.
+The `AppDataProvider` SHALL be the only writer of persisted data, and presentational components SHALL NOT access `localStorage` directly. The provider SHALL restore before persisting so the empty placeholder or an initial render never overwrites an existing saved payload. The provider SHALL NOT persist the empty placeholder.
 
 #### Scenario: Restore precedes persist
 - **WHEN** the app mounts with a saved payload present
@@ -123,9 +133,13 @@ The `AppDataProvider` SHALL be the only writer of persisted data, and presentati
 - **WHEN** a component needs to change data
 - **THEN** it SHALL dispatch through the provider and SHALL NOT call `localStorage` itself
 
+#### Scenario: Empty state is not persisted
+- **WHEN** the app hydrates with no valid saved payload
+- **THEN** the provider SHALL keep the empty placeholder in memory and SHALL NOT write an empty payload to storage
+
 #### Scenario: Server render is deterministic
 - **WHEN** the app is prerendered without a browser
-- **THEN** the provider SHALL render the seed state and SHALL defer storage reads to the client
+- **THEN** the provider SHALL render the empty initial state and SHALL defer storage reads to the client
 
 ### Requirement: Persistence write-failure warning
 
