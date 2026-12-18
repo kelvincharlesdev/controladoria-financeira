@@ -1,9 +1,10 @@
 import type { AppData } from "@/types";
 
+import { EMPTY_APP_DATA, isEmptyAppData } from "../empty-data";
 import { decodeEnvelope } from "./envelope";
 import { migrateV11Payload } from "./migrate-v11";
 
-export type RestoreSource = "v12" | "v11" | "seed";
+export type RestoreSource = "v12" | "v11" | "empty";
 
 export interface RestoreResult {
   data: AppData;
@@ -13,13 +14,12 @@ export interface RestoreResult {
 export interface RestoreInput {
   v12?: string | null;
   v11?: string | null;
-  seed: AppData;
 }
 
 interface Candidate {
   data: AppData;
   time: number;
-  source: Exclude<RestoreSource, "seed">;
+  source: Exclude<RestoreSource, "empty">;
 }
 
 function toTimestamp(value: string | null | undefined): number {
@@ -29,12 +29,11 @@ function toTimestamp(value: string | null | undefined): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
-export function restoreAppData({ v12, v11, seed }: RestoreInput): RestoreResult {
-  const seedTime = toTimestamp(seed.dataQuality.importedAt);
+export function restoreAppData({ v12, v11 }: RestoreInput): RestoreResult {
   const candidates: Candidate[] = [];
 
   const savedV12 = decodeEnvelope(v12);
-  if (savedV12) {
+  if (savedV12 && !isEmptyAppData(savedV12.data)) {
     candidates.push({
       data: savedV12.data,
       time: toTimestamp(savedV12.sourceImportedAt ?? savedV12.savedAt),
@@ -43,7 +42,7 @@ export function restoreAppData({ v12, v11, seed }: RestoreInput): RestoreResult 
   }
 
   const savedV11 = migrateV11Payload(v11);
-  if (savedV11) {
+  if (savedV11 && !isEmptyAppData(savedV11.data)) {
     candidates.push({
       data: savedV11.data,
       time: toTimestamp(savedV11.sourceImportedAt ?? savedV11.savedAt),
@@ -51,10 +50,9 @@ export function restoreAppData({ v12, v11, seed }: RestoreInput): RestoreResult 
     });
   }
 
-  const usable = candidates.filter((candidate) => candidate.time >= seedTime);
-  if (!usable.length) return { data: seed, source: "seed" };
+  if (!candidates.length) return { data: EMPTY_APP_DATA, source: "empty" };
 
-  const newest = usable.reduce((best, candidate) => {
+  const newest = candidates.reduce((best, candidate) => {
     if (candidate.time > best.time) return candidate;
     if (candidate.time === best.time && candidate.source === "v12" && best.source !== "v12") {
       return candidate;

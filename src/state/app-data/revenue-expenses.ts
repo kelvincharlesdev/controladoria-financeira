@@ -273,7 +273,7 @@ export function buildRevenueExpensesView(
     revenue: data.revenue,
     expenseGroups: data.expenseGroups,
     budgetGroups: data.budgetGroups,
-    asOf: data.dataQuality.baseCutoffDate,
+    asOf: data.dataQuality.baseCutoffDate ?? "",
   });
 
   return {

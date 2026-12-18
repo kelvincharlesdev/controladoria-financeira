@@ -8,9 +8,9 @@ export interface AppDataContextValue {
   data: AppData;
   activeMonths: MonthName[];
   hydrated: boolean;
+  isEmptyData: boolean;
   persistenceWarning: boolean;
   replaceData: (data: AppData) => void;
-  resetToSeed: () => void;
   dismissPersistenceWarning: () => void;
 }
 

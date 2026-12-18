@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { filterManagerialExpenseGroups } from "./expenses";
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import { MONTHS } from "@/types";
 import type { Revenue } from "@/types";
 

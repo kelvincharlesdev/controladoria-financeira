@@ -1,15 +1,15 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { AppProvider } from "@/containers/app-provider";
+import { TestAppProvider } from "../../../tests/helpers/test-app-provider";
 
 import { IndicatorsPage } from "./indicators-page";
 
 function renderPage(): string {
   return renderToStaticMarkup(
-    <AppProvider>
+    <TestAppProvider>
       <IndicatorsPage />
-    </AppProvider>,
+    </TestAppProvider>,
   );
 }
 

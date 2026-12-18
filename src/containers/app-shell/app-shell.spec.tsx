@@ -2,11 +2,20 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { AppProvider } from "@/containers/app-provider";
+import { TestAppProvider } from "../../../tests/helpers/test-app-provider";
 
 import { AppShell } from "./app-shell";
 import type { AppTabKey } from "./tabs";
 
 function renderShell(initialKey?: AppTabKey): string {
+  return renderToStaticMarkup(
+    <TestAppProvider>
+      <AppShell initialKey={initialKey} />
+    </TestAppProvider>,
+  );
+}
+
+function renderEmptyShell(initialKey?: AppTabKey): string {
   return renderToStaticMarkup(
     <AppProvider>
       <AppShell initialKey={initialKey} />
@@ -138,5 +147,46 @@ describe("AppShell", () => {
     expect(html).toContain("Importar planilhas");
     expect(html).not.toContain("Baixar HTML revisado");
     expect(html).not.toContain("Redefinir");
+  });
+});
+
+describe("AppShell empty state", () => {
+  it("renders onboarding instead of a financial screen when no data is imported", () => {
+    const html = renderEmptyShell();
+
+    expect(html).toContain("Nenhuma base importada");
+    expect(html).toContain("Os dados ficam salvos apenas neste navegador.");
+    expect(html).toContain('data-import-variant="primary"');
+    expect(html).not.toContain("Base ativa");
+    expect(html).not.toContain("Receita Líquida");
+    expect(html).not.toContain("Faturamento acumulado");
+    expect(html).not.toContain("Cheques devolvidos");
+  });
+
+  it("keeps navigation and live announcement while tabs change over empty data", () => {
+    const html = renderEmptyShell("cheques");
+
+    expect(html).toContain("Nenhuma base importada");
+    expect(html).toContain("Inadimplência");
+    expect((html.match(/aria-current="page"/g) ?? []).length).toBe(1);
+    expect(html).toMatch(
+      /<p[^>]*aria-live="polite"[^>]*aria-atomic="true"[^>]*class="sr-only"[^>]*>Inadimplência<\/p>/,
+    );
+    expect(html).not.toContain("Total depositado");
+  });
+
+  it("still exposes the import trigger without export or reset controls", () => {
+    const html = renderEmptyShell();
+
+    expect(html).toContain('data-import-variant="header"');
+    expect(html).toContain('data-import-variant="primary"');
+    expect(html).not.toContain("Baixar HTML revisado");
+    expect(html).not.toContain("Redefinir");
+  });
+
+  it("keeps one shell-owned toast status region outside the data switch", () => {
+    for (const html of [renderEmptyShell(), renderShell()]) {
+      expect(html.match(/pointer-events-none fixed bottom-6/g) ?? []).toHaveLength(1);
+    }
   });
 });

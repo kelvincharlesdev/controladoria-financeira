@@ -22,12 +22,8 @@ const revenue = {
   totals: [{ month: "Janeiro", revenue: 100, target: 80 }],
   hasTargets: true,
   sourceLayout: "monthly-matrix-with-goals-v2",
-  reconciliation: [
-    { month: "Janeiro", channelsTotal: 100, total: 100, difference: 0 },
-  ],
-  targetReconciliation: [
-    { month: "Janeiro", mappedTarget: 80, totalTarget: 80, difference: 0 },
-  ],
+  reconciliation: [{ month: "Janeiro", channelsTotal: 100, total: 100, difference: 0 }],
+  targetReconciliation: [{ month: "Janeiro", mappedTarget: 80, totalTarget: 80, difference: 0 }],
   targetMapping: [{ channel: "Atacado", sourceRows: ["Atacado"] }],
 };
 
@@ -39,9 +35,7 @@ const parsedData = {
       creditors: [{ name: "Credor A", deposited: 1000, returned: 20 }],
     },
   ],
-  expenseGroups: [
-    { dre: "Administrativas", category: "Aluguel", actual: months(10) },
-  ],
+  expenseGroups: [{ dre: "Administrativas", category: "Aluguel", actual: months(10) }],
   budgetGroups: [
     {
       dre: "Administrativas",
@@ -52,9 +46,7 @@ const parsedData = {
       share: 0,
     },
   ],
-  budgetActualGroups: [
-    { dre: "Administrativas", category: "Administrativas", actual: months(10) },
-  ],
+  budgetActualGroups: [{ dre: "Administrativas", category: "Administrativas", actual: months(10) }],
   indicators: [
     {
       id: "current",
@@ -112,16 +104,17 @@ describe("import contracts", () => {
   });
 
   it("rejects invalid quality metadata", () => {
-    expect(
-      importDataQualitySchema.safeParse({ ...dataQuality, importedAt: "" })
-        .success,
-    ).toBe(false);
+    expect(importDataQualitySchema.safeParse({ ...dataQuality, importedAt: "" }).success).toBe(
+      false,
+    );
+    expect(importDataQualitySchema.safeParse({ ...dataQuality, importedAt: null }).success).toBe(
+      false,
+    );
+    expect(importDataQualitySchema.safeParse({ ...dataQuality, audit: null }).success).toBe(false);
   });
 
   it("accepts import options with optional today and cutoff", () => {
-    expect(importOptionsSchema.safeParse({ now: "2026-02-01T12:00:00.000Z" }).success).toBe(
-      true,
-    );
+    expect(importOptionsSchema.safeParse({ now: "2026-02-01T12:00:00.000Z" }).success).toBe(true);
     expect(
       importOptionsSchema.safeParse({
         now: "2026-02-01T12:00:00.000Z",

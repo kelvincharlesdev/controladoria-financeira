@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import { MONTHS, type AppData } from "@/types";
 
 import { buildBudgetView } from "./budget";

@@ -1,17 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
-import type { ImportDataQuality } from "@/types";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
+import type { AppDataQuality } from "@/types";
 
 import { buildBaseSummary } from "./summary";
 
 describe("buildBaseSummary", () => {
   it("builds the legacy base summary", () => {
-    const summary = buildBaseSummary(DEMO_DATA.dataQuality, [
-      "Janeiro",
-      "Fevereiro",
-      "Março",
-    ]);
+    const summary = buildBaseSummary(DEMO_DATA.dataQuality, ["Janeiro", "Fevereiro", "Março"]);
 
     expect(summary.source).toBe("base-sintetica.xlsx");
     expect(summary.updatedAt).toBe("31/12/2025, 21:00");
@@ -22,7 +18,7 @@ describe("buildBaseSummary", () => {
   });
 
   it("reports the warning count", () => {
-    const dataQuality: ImportDataQuality = {
+    const dataQuality: AppDataQuality = {
       ...DEMO_DATA.dataQuality,
       warnings: ["A", "B"],
     };
@@ -37,8 +33,10 @@ describe("buildBaseSummary", () => {
     const dataQuality = {
       ...DEMO_DATA.dataQuality,
       source: [],
-      importedAt: "",
-    } as unknown as ImportDataQuality;
+      importedAt: null,
+      audit: null,
+      baseCutoffDate: null,
+    } as AppDataQuality;
 
     const summary = buildBaseSummary(dataQuality, []);
 

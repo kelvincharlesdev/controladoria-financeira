@@ -1,5 +1,5 @@
 import { formatDateTime } from "@/core/format";
-import type { ImportDataQuality, MonthName } from "@/types";
+import type { AppDataQuality, MonthName } from "@/types";
 
 export interface BaseSummaryModel {
   source: string;
@@ -11,7 +11,7 @@ export interface BaseSummaryModel {
 }
 
 export function buildBaseSummary(
-  dataQuality: ImportDataQuality,
+  dataQuality: AppDataQuality,
   activeMonths: readonly MonthName[],
 ): BaseSummaryModel {
   const source = (dataQuality.source ?? []).filter(Boolean).join(", ") || "base incorporada";

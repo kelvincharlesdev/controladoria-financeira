@@ -2,15 +2,15 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { formatCurrency, formatPercent } from "@/core/format";
-import { AppProvider } from "@/containers/app-provider";
+import { TestAppProvider } from "../../../tests/helpers/test-app-provider";
 
 import { HomePage } from "./home-page";
 
 function renderHome(): string {
   return renderToStaticMarkup(
-    <AppProvider>
+    <TestAppProvider>
       <HomePage />
-    </AppProvider>,
+    </TestAppProvider>,
   );
 }
 

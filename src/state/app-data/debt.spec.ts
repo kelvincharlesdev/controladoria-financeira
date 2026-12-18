@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { formatCurrency, formatNumber, formatPercent } from "@/core/format";
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import { MONTHS, type AppData, type DebtProjection, type ExpenseGroup } from "@/types";
 
 import { buildDebtView, referenceMonthIndex } from "./debt";
@@ -49,12 +49,14 @@ function makeExpenseGroups(options: {
   ];
 }
 
-function makeData(options: {
-  cutoff?: string;
-  revenue?: number[];
-  expenseGroups?: ExpenseGroup[];
-  debtProjection?: DebtProjection;
-} = {}): AppData {
+function makeData(
+  options: {
+    cutoff?: string;
+    revenue?: number[];
+    expenseGroups?: ExpenseGroup[];
+    debtProjection?: DebtProjection;
+  } = {},
+): AppData {
   const revenue = options.revenue ?? SIX_MONTHS(100000);
 
   return {
@@ -127,9 +129,7 @@ describe("buildDebtView analysis", () => {
     const analysis = view.analysis;
 
     expect(analysis.periodPill).toBe("Janeiro a Junho · conforme base importada");
-    expect(analysis.healthSubtitle).toBe(
-      "Análise consolidada dos meses fechados até Junho",
-    );
+    expect(analysis.healthSubtitle).toBe("Análise consolidada dos meses fechados até Junho");
     expect(analysis.monthlyRows).toHaveLength(6);
     expect(analysis.monthlyRows[5].month).toBe("Junho (parcial)");
     expect(analysis.monthlyRows[0].month).toBe("Janeiro");
@@ -186,9 +186,7 @@ describe("buildDebtView analysis", () => {
 
     expect(cutoffAfter.monthlyRows.some((row) => row.month.includes("(parcial)"))).toBe(false);
     expect(cutoffAfter.monthlyRows[5].month).toBe("Junho");
-    expect(cutoffMissing.monthlyRows.some((row) => row.month.includes("(parcial)"))).toBe(
-      false,
-    );
+    expect(cutoffMissing.monthlyRows.some((row) => row.month.includes("(parcial)"))).toBe(false);
   });
 
   it("reports an unhealthy, critical verdict with red pressure", () => {

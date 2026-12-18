@@ -4,7 +4,7 @@ import { budgetGroupSchema } from "./budget";
 import { debtProjectionSchema } from "./debt";
 import { delinquencySchema } from "./delinquency";
 import { expenseGroupSchema } from "./expenses";
-import { importDataQualitySchema } from "./import";
+import { appDataQualitySchema } from "./import";
 import { indicatorSchema } from "./indicators";
 import { revenueSchema } from "./revenue";
 
@@ -14,7 +14,7 @@ export const appDataSchema = z.object({
   expenseGroups: z.array(expenseGroupSchema),
   budgetGroups: z.array(budgetGroupSchema),
   indicators: z.array(indicatorSchema),
-  dataQuality: importDataQualitySchema,
+  dataQuality: appDataQualitySchema,
   debtProjection: debtProjectionSchema.optional(),
 });
 

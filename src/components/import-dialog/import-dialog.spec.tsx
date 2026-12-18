@@ -30,6 +30,9 @@ describe("ImportDialog", () => {
     expect(html).toContain("Importar dados financeiros");
     expect(html).toContain('accept=".xlsx,.xls"');
     expect(html).toContain("multiple");
+    expect(html).not.toContain('id="import-dialog-title"');
+    expect(html).toMatch(/aria-labelledby="([^"]+)"/);
+    expect(html).toMatch(/aria-describedby="([^"]+)"/);
   });
 
   it("lists selected files and both actions", () => {

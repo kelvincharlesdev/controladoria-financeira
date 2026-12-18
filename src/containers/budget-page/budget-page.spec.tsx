@@ -1,16 +1,16 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { AppProvider } from "@/containers/app-provider";
+import { TestAppProvider } from "../../../tests/helpers/test-app-provider";
 import { formatCurrency } from "@/core/format";
 
 import { BudgetPage } from "./budget-page";
 
 function renderPage(): string {
   return renderToStaticMarkup(
-    <AppProvider>
+    <TestAppProvider>
       <BudgetPage />
-    </AppProvider>,
+    </TestAppProvider>,
   );
 }
 

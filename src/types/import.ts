@@ -132,6 +132,16 @@ export const importDataQualitySchema = z.object({
 
 export type ImportDataQuality = z.infer<typeof importDataQualitySchema>;
 
+export const appDataQualitySchema = z.object({
+  source: z.array(z.string().min(1)),
+  importedAt: z.string().min(1).nullable(),
+  baseCutoffDate: z.string().min(1).nullable(),
+  warnings: z.array(z.string()),
+  audit: importAuditSchema.nullable(),
+});
+
+export type AppDataQuality = z.infer<typeof appDataQualitySchema>;
+
 export const parsedImportDataSchema = z.object({
   revenue: parsedRevenueSchema,
   delinquency: delinquencySchema,

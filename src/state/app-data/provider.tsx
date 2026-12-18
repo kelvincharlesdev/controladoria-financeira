@@ -3,17 +3,13 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
+import { isEmptyAppData } from "@/core/empty-data";
 import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "@/core/persistence";
 import type { AppData } from "@/types";
 
 import { AppDataContext, type AppDataContextValue } from "./context";
 import { persistenceWarningTransition } from "./persistence-warning-state";
-import {
-  appDataReducer,
-  createInitialState,
-  hydrateFromStorage,
-  persistAppData,
-} from "./store";
+import { appDataReducer, createInitialState, hydrateFromStorage, persistAppData } from "./store";
 import { getBrowserStorage, readStorage } from "./storage";
 
 export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>) {
@@ -32,7 +28,7 @@ export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>)
   }, []);
 
   useEffect(() => {
-    if (!state.hydrated) return;
+    if (!state.hydrated || isEmptyAppData(state.data)) return;
 
     const persisted = persistAppData(state, getBrowserStorage(), new Date().toISOString());
     const transition = persistenceWarningTransition(persisted, warnedRef.current);
@@ -45,10 +41,6 @@ export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>)
     dispatch({ type: "replaceData", data });
   }, []);
 
-  const resetToSeed = useCallback(() => {
-    dispatch({ type: "resetToSeed" });
-  }, []);
-
   const dismissPersistenceWarning = useCallback(() => {
     setPersistenceWarning(false);
   }, []);
@@ -58,18 +50,12 @@ export function AppDataProvider({ children }: Readonly<{ children: ReactNode }>)
       data: state.data,
       activeMonths: state.activeMonths,
       hydrated: state.hydrated,
+      isEmptyData: isEmptyAppData(state.data),
       persistenceWarning,
       replaceData,
-      resetToSeed,
       dismissPersistenceWarning,
     }),
-    [
-      state,
-      persistenceWarning,
-      replaceData,
-      resetToSeed,
-      dismissPersistenceWarning,
-    ],
+    [state, persistenceWarning, replaceData, dismissPersistenceWarning],
   );
 
   return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;

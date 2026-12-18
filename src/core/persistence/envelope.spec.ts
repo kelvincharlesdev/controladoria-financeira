@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 
 import { LEGACY_STORAGE_KEY, STORAGE_KEY, decodeEnvelope, encodeEnvelope } from "./envelope";
 

@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
-import { AppProvider } from "@/containers/app-provider";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
+import { TestAppProvider } from "../../../tests/helpers/test-app-provider";
 import { AppDataContext } from "@/state/app-data/context";
 
 import { DebtPage } from "./debt-page";
@@ -16,9 +16,9 @@ function renderWithoutProjection(): string {
         data,
         activeMonths: [],
         hydrated: true,
+        isEmptyData: false,
         persistenceWarning: false,
         replaceData: () => {},
-        resetToSeed: () => {},
         dismissPersistenceWarning: () => {},
       }}
     >
@@ -30,9 +30,9 @@ function renderWithoutProjection(): string {
 describe("DebtPage", () => {
   it("renders the consolidated analysis for the seed base", () => {
     const html = renderToStaticMarkup(
-      <AppProvider>
+      <TestAppProvider>
         <DebtPage />
-      </AppProvider>,
+      </TestAppProvider>,
     );
 
     expect(html).toContain("Gestão do endividamento");
@@ -51,9 +51,9 @@ describe("DebtPage", () => {
 
   it("renders the projection section with the legacy subtitle and tables", () => {
     const html = renderToStaticMarkup(
-      <AppProvider>
+      <TestAppProvider>
         <DebtPage />
-      </AppProvider>,
+      </TestAppProvider>,
     );
 
     expect(html).toContain("Projeção de parcelas contratadas");

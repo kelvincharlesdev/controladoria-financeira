@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import { MONTHS, type Delinquency } from "@/types";
 
 import { buildDelinquencyView, type DelinquencyFilters } from "./delinquency";
@@ -68,8 +68,16 @@ describe("buildDelinquencyView", () => {
 
   it("applies credential and risk filters without changing the totals basis", () => {
     const base = buildDelinquencyView(syntheticData, ACTIVE_MONTHS, filters());
-    const critical = buildDelinquencyView(syntheticData, ACTIVE_MONTHS, filters({ risk: "critical" }));
-    const warning = buildDelinquencyView(syntheticData, ACTIVE_MONTHS, filters({ risk: "warning" }));
+    const critical = buildDelinquencyView(
+      syntheticData,
+      ACTIVE_MONTHS,
+      filters({ risk: "critical" }),
+    );
+    const warning = buildDelinquencyView(
+      syntheticData,
+      ACTIVE_MONTHS,
+      filters({ risk: "warning" }),
+    );
     const good = buildDelinquencyView(syntheticData, ACTIVE_MONTHS, filters({ risk: "good" }));
     const single = buildDelinquencyView(
       syntheticData,
@@ -80,17 +88,9 @@ describe("buildDelinquencyView", () => {
     expect(base.ranking).toHaveLength(8);
     expect(critical.totals).toEqual(base.totals);
     expect(critical.monthly).toEqual(base.monthly);
-    expect(critical.ranking.map((item) => item.name)).toEqual([
-      "Credor C",
-      "Credor H",
-      "Credor G",
-    ]);
+    expect(critical.ranking.map((item) => item.name)).toEqual(["Credor C", "Credor H", "Credor G"]);
     expect(warning.ranking.map((item) => item.name)).toEqual(["Credor B", "Credor F"]);
-    expect(good.ranking.map((item) => item.name)).toEqual([
-      "Credor E",
-      "Credor D",
-      "Credor A",
-    ]);
+    expect(good.ranking.map((item) => item.name)).toEqual(["Credor E", "Credor D", "Credor A"]);
     expect(single.totals).toEqual({ deposited: 3000, returned: 150, rate: 0.05 });
     expect(single.ranking.map((item) => item.name)).toEqual(["Credor B"]);
     expect(single.recurringCount).toBe(1);
@@ -142,10 +142,7 @@ describe("buildDelinquencyView", () => {
     expect(view.concentration).toEqual([]);
     expect(view.recurringCount).toBe(0);
     expect(view.recurring.rows).toEqual([]);
-    expect(view.insights.map((item) => item.kind)).toEqual([
-      "highest-month",
-      "consolidated",
-    ]);
+    expect(view.insights.map((item) => item.kind)).toEqual(["highest-month", "consolidated"]);
   });
 
   it("accepts reversed ranges and keeps the chosen select values", () => {
@@ -157,11 +154,7 @@ describe("buildDelinquencyView", () => {
   });
 
   it("falls back to safe defaults without delinquency months", () => {
-    const view = buildDelinquencyView(
-      { ...DEMO_DATA, delinquency: [] },
-      ACTIVE_MONTHS,
-      filters(),
-    );
+    const view = buildDelinquencyView({ ...DEMO_DATA, delinquency: [] }, ACTIVE_MONTHS, filters());
 
     expect(view.monthOptions).toEqual([]);
     expect(view.start).toBe(0);

@@ -30,12 +30,15 @@ export function useAppDataHydrated() {
   return useAppDataContext().hydrated;
 }
 
+export function useIsEmptyData() {
+  return useAppDataContext().isEmptyData;
+}
+
 export function useAppActions() {
   const context = useAppDataContext();
 
   return {
     replaceData: context.replaceData,
-    resetToSeed: context.resetToSeed,
   };
 }
 

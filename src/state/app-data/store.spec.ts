@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { EMPTY_APP_DATA } from "@/core/empty-data";
 import { STORAGE_KEY, encodeEnvelope } from "@/core/persistence";
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import type { AppData } from "@/types";
 
 import {
@@ -41,15 +42,15 @@ function dataWithMarchMovement(): AppData {
 }
 
 describe("app data store", () => {
-  it("starts from the seed without hydration", () => {
+  it("starts empty without hydration", () => {
     const state = createInitialState();
 
-    expect(state.data).toBe(DEMO_DATA);
+    expect(state.data).toBe(EMPTY_APP_DATA);
     expect(state.hydrated).toBe(false);
-    expect(state.activeMonths).toEqual(deriveActiveMonths(DEMO_DATA));
+    expect(state.activeMonths).toEqual(["Janeiro"]);
   });
 
-  it("hydrates from a newer saved payload", () => {
+  it("hydrates from a valid saved payload", () => {
     const saved = dataWithMarchMovement();
     saved.dataQuality.importedAt = "2026-05-01T00:00:00.000Z";
     const state = hydrateFromStorage({
@@ -61,6 +62,14 @@ describe("app data store", () => {
     expect(state.activeMonths).toEqual(["Janeiro", "Fevereiro", "Março"]);
   });
 
+  it("hydrates empty when no saved payload exists", () => {
+    const state = hydrateFromStorage({});
+
+    expect(state.hydrated).toBe(true);
+    expect(state.data).toBe(EMPTY_APP_DATA);
+    expect(state.activeMonths).toEqual(deriveActiveMonths(EMPTY_APP_DATA));
+  });
+
   it("replaces data and derives active months", () => {
     const state = appDataReducer(createInitialState(), {
       type: "replaceData",
@@ -68,18 +77,6 @@ describe("app data store", () => {
     });
 
     expect(state.activeMonths).toEqual(["Janeiro", "Fevereiro", "Março"]);
-  });
-
-  it("resets to the seed", () => {
-    const state = appDataReducer(
-      appDataReducer(createInitialState(), {
-        type: "replaceData",
-        data: dataWithMarchMovement(),
-      }),
-      { type: "resetToSeed" },
-    );
-
-    expect(state.data).toBe(DEMO_DATA);
   });
 
   it("does not persist before hydration", () => {
@@ -90,9 +87,22 @@ describe("app data store", () => {
     expect(storage.values.size).toBe(0);
   });
 
-  it("persists hydrated data under the v12 key", () => {
+  it("does not persist the empty placeholder", () => {
     const storage = fakeStorage();
     const state = hydrateFromStorage({});
+    const written = persistAppData(state, storage, "2026-02-01T00:00:00.000Z");
+
+    expect(state.data).toBe(EMPTY_APP_DATA);
+    expect(written).toBe(true);
+    expect(storage.values.size).toBe(0);
+  });
+
+  it("persists hydrated non-empty data under the v12 key", () => {
+    const storage = fakeStorage();
+    const saved = dataWithMarchMovement();
+    const state = hydrateFromStorage({
+      v12: encodeEnvelope(saved, "2026-02-01T00:00:00.000Z"),
+    });
     const written = persistAppData(state, storage, "2026-02-01T00:00:00.000Z");
 
     expect(written).toBe(true);
@@ -108,11 +118,13 @@ describe("app data store", () => {
         throw new Error("blocked");
       },
     };
+    const saved = dataWithMarchMovement();
+    const hydrated = hydrateFromStorage({
+      v12: encodeEnvelope(saved, "2026-02-01T00:00:00.000Z"),
+    });
 
     expect(readStorage(throwingStorage, STORAGE_KEY)).toBeNull();
     expect(writeStorage(throwingStorage, STORAGE_KEY, "{}")).toBe(false);
-    expect(persistAppData(hydrateFromStorage({}), throwingStorage, "2026-02-01T00:00:00.000Z")).toBe(
-      false,
-    );
+    expect(persistAppData(hydrated, throwingStorage, "2026-02-01T00:00:00.000Z")).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DEMO_DATA } from "@/core/seed";
+import { DEMO_DATA } from "../../../tests/fixtures/synthetic-data";
 import { formatCurrency, formatNumber, formatPercent } from "@/core/format";
 import { MONTHS, type ExpenseGroup, type Indicator, type Revenue } from "@/types";
 

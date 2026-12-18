@@ -22,10 +22,7 @@ import {
 } from "./messages";
 
 async function readWorkbooks(files: readonly File[]): Promise<WorkbookInput[]> {
-  if (
-    files.length > MAX_IMPORT_FILES ||
-    files.some((file) => file.size > MAX_IMPORT_FILE_BYTES)
-  ) {
+  if (files.length > MAX_IMPORT_FILES || files.some((file) => file.size > MAX_IMPORT_FILE_BYTES)) {
     throw new Error("Selection exceeds import limits.");
   }
 
@@ -44,7 +41,19 @@ function selectionMessage(issue: ReturnType<typeof fileSelectionIssue>): string 
   return null;
 }
 
-export function ImportPanel() {
+export interface ImportPanelProps {
+  variant?: "header" | "primary";
+  onImportSuccess?: (message: string) => void;
+}
+
+const TRIGGER_CLASS = {
+  header:
+    "rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-200",
+  primary:
+    "rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-700",
+} as const;
+
+export function ImportPanel({ variant = "header", onImportSuccess }: ImportPanelProps = {}) {
   const { replaceData } = useAppActions();
   const [open, setOpen] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
@@ -133,9 +142,13 @@ export function ImportPanel() {
       replaceData(result.data);
       setFiles([]);
       closeDialog();
-      setToast(
-        buildSuccessMessage(result.warnings.length, result.activeMonths.at(-1) ?? "Janeiro"),
+      const message = buildSuccessMessage(
+        result.warnings.length,
+        result.activeMonths.at(-1) ?? "Janeiro",
       );
+
+      if (onImportSuccess) onImportSuccess(message);
+      else setToast(message);
     } catch {
       setErrors([UNEXPECTED_ERROR_MESSAGE]);
     } finally {
@@ -149,7 +162,8 @@ export function ImportPanel() {
         ref={triggerRef}
         type="button"
         onClick={handleOpen}
-        className="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-200"
+        data-import-variant={variant}
+        className={TRIGGER_CLASS[variant]}
       >
         Importar planilhas
       </button>
@@ -166,7 +180,7 @@ export function ImportPanel() {
         onCancel={closeDialog}
         onProcess={handleProcess}
       />
-      <Toast message={toast} onDismiss={() => setToast(null)} />
+      {onImportSuccess ? null : <Toast message={toast} onDismiss={() => setToast(null)} />}
     </>
   );
 }
